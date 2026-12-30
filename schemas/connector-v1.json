@@ -126,6 +126,19 @@
             },
             "title": "Kept Signal Uids",
             "type": "array"
+          },
+          "markets": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Markets"
           }
         },
         "required": [
@@ -2866,6 +2879,18 @@
             }
           },
           {
+            "explode": true,
+            "in": "query",
+            "name": "asset_identifier",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "in": "query",
             "name": "limit",
             "schema": {
@@ -2882,13 +2907,6 @@
           {
             "in": "query",
             "name": "ordering",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "asset_identifier",
             "schema": {
               "type": "string"
             }
@@ -2948,6 +2966,18 @@
             }
           },
           {
+            "explode": true,
+            "in": "query",
+            "name": "asset_identifier",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "in": "query",
             "name": "limit",
             "schema": {
@@ -2964,13 +2994,6 @@
           {
             "in": "query",
             "name": "ordering",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "asset_identifier",
             "schema": {
               "type": "string"
             }

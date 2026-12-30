@@ -40,6 +40,8 @@ function project(doc, ref, depth = 0) {
     if (shape[key] !== undefined) result[key] = shape[key];
   for (const key of ["enum", "required"])
     if (shape[key]) result[key] = [...shape[key]].sort();
+  if (shape.oneOf)
+    result.oneOf = shape.oneOf.map((s) => project(doc, s, depth + 1));
   if (shape.anyOf)
     result.anyOf = shape.anyOf.map((s) => project(doc, s, depth + 1));
   if (shape.items) result.items = project(doc, shape.items, depth + 1);
@@ -94,10 +96,19 @@ export function checkProvider(doc, profile) {
       const provider = doc.paths[path]?.[method];
       assert(provider, "Missing " + method + " " + path);
       for (const p of shared.parameters) {
-        assert(
-          provider.parameters?.some((q) => q.name === p.name && q.in === p.in),
-          id + " missing " + p.name,
+        const actual = provider.parameters?.find(
+          (q) => q.name === p.name && q.in === p.in,
         );
+        assert(actual, id + " missing " + p.name);
+        if (p.in === "query" && p.schema.type === "array") {
+          const options = actual.schema.anyOf ?? [actual.schema];
+          assert(
+            options.some(
+              (shape) => shape.type === "array" && shape.items?.type === p.schema.items.type,
+            ) && (actual.style ?? "form") === "form" && actual.explode !== false,
+            id + " must accept repeated " + p.name,
+          );
+        }
       }
       const model = resolve(doc, success(provider));
       assert(model, id + " missing success response");
@@ -181,12 +192,28 @@ export function checkProvider(doc, profile) {
       "key_request_uid",
     ])
       assert(patch.properties[field], "Missing patch field " + field);
-    for (const id of ["keyRequest", "cancelRequest"]) {
-      const shape = resolve(doc, success(observed[id]));
-      for (const field of Object.keys(
-        contract.components.schemas.AccountKeyRequest.properties,
-      ))
-        assert(shape.properties[field], id + " missing " + field);
+    // Check the shared fields while permitting venue-specific preflight details.
+    for (const [id, name] of Object.entries({
+      capabilities: "ExplorerCatalog",
+      accounts: "AccountPage",
+      latest: "HoldingsPage",
+      history: "HoldingsPage",
+      preflight: "RegistrationReview",
+      keyRequests: "AccountKeyRequests",
+      keyRequest: "AccountKeyRequest",
+      cancelRequest: "AccountKeyRequest",
+      removeKeys: "AccountKeysRemoved",
+      deletionReview: "AccountDeletionReview",
+      deleteAccount: "AccountDeleted",
+    })) {
+      const actual = resolve(doc, success(observed[id]));
+      const expected = contract.components.schemas[name];
+      for (const [field, shape] of Object.entries(expected.properties))
+        assert.deepEqual(
+          project(doc, actual.properties?.[field]),
+          project(contract, shape),
+          id + " response differs at " + field,
+        );
     }
     assert(
       observed.deleteAccount.parameters.some(

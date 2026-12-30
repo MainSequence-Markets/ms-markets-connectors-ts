@@ -475,6 +475,13 @@ export interface components {
             kept_portfolio_uids: string[];
             /** Kept Signal Uids */
             kept_signal_uids: string[];
+            /**
+             * Markets
+             * @default null
+             */
+            markets?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** AccountDeletionReview */
         AccountDeletionReview: {
@@ -1675,7 +1682,7 @@ export interface operations {
     history: {
         parameters: {
             query?: {
-                asset_identifier?: string;
+                asset_identifier?: string[];
                 limit?: number;
                 offset?: number;
                 ordering?: string;
@@ -1724,7 +1731,7 @@ export interface operations {
     latest: {
         parameters: {
             query?: {
-                asset_identifier?: string;
+                asset_identifier?: string[];
                 limit?: number;
                 offset?: number;
                 ordering?: string;

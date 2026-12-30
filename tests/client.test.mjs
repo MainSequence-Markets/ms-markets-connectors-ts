@@ -247,3 +247,36 @@ test("provider check follows renamed OpenAPI references and catches nested drift
     "string";
   assert.throws(() => checkProvider(schema, "reader"), /schema differs/);
 });
+
+test("managed profiles reject a scalar holdings filter and generic page items", () => {
+  const schema = JSON.parse(readFileSync("schemas/connector-v1.json"));
+  const history = schema.paths["/v1/accounts/{account_uid}/holdings"].get;
+  const filter = history.parameters.find((p) => p.name === "asset_identifier");
+  assert.equal(filter.schema.type, "array");
+  assert.equal(filter.explode, true);
+  schema.components.schemas.ConnectorConfiguration.properties.migrated_market_data_profiles = {
+    type: "array",
+    items: { type: "string" },
+  };
+  // A managed venue returns broker accounts and accepts managed credentials.
+  for (const method of [
+    schema.paths["/v1/accounts"].post,
+    schema.paths["/v1/accounts/{account_uid}"].get,
+    schema.paths["/v1/accounts/{account_uid}"].patch,
+  ]) {
+    const response = method.responses[200] ?? method.responses[201];
+    response.content["application/json"].schema.$ref =
+      "#/components/schemas/AccountResponse";
+  }
+  for (const path of ["/v1/accounts", "/v1/accounts/registration/preflight"])
+    schema.paths[path].post.requestBody.content["application/json"].schema = {
+      $ref: "#/components/schemas/ManagedRegistration",
+    };
+  assert.equal(checkProvider(schema, "alpaca"), 20);
+  const original = filter.schema;
+  filter.schema = { type: "string" };
+  assert.throws(() => checkProvider(schema, "alpaca"), /repeated asset_identifier/);
+  filter.schema = original;
+  schema.components.schemas.HoldingsPage.properties.items.items = {};
+  assert.throws(() => checkProvider(schema, "binance"), /response differs at items/);
+});

@@ -162,9 +162,11 @@ Use a Python installation containing the companion exporter. Supply each
 provider's local FastAPI `app.openapi()` JSON. These checks do not contact
 production. The profiles cover 20 managed operations for Alpaca and Binance,
 13 for Hyperliquid and four for the older `reader` profile.
-Alpaca publishes generic page rows and preflight dictionaries. Its OpenAPI
-document alone cannot verify their contents. Runtime validation and browser
-tests exercise those payloads with the actual discovery metadata.
+The managed profiles target `ms-markets-connectors` 0.1.4 or newer. They check
+account capabilities, page item types, review and deletion summaries, key
+requests and repeated `asset_identifier` filters. A provider can add fields
+such as the asset IDs it would register. Use the actual capability switches
+to decide which actions to show for a release.
 
 ## Local verification
 
