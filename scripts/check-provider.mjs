@@ -52,27 +52,40 @@ function project(doc, ref, depth = 0) {
     );
   return result;
 }
+const common = [
+  "configuration",
+  "capabilities",
+  "accounts",
+  "discovery",
+  "detail",
+  "preflight",
+  "register",
+  "latest",
+  "history",
+  "latestDiscovery",
+  "historyDiscovery",
+  "sync",
+  "operation",
+];
+const managed = [
+  ...common,
+  "update",
+  "removeKeys",
+  "deletionReview",
+  "deleteAccount",
+  "keyRequests",
+  "keyRequest",
+  "cancelRequest",
+];
 const profiles = {
-  alpaca: [
-    "configuration",
-    "capabilities",
-    "accounts",
-    "discovery",
-    "detail",
-    "preflight",
-    "register",
-    "latest",
-    "history",
-    "latestDiscovery",
-    "historyDiscovery",
-    "sync",
-    "operation",
-  ],
+  alpaca: managed,
+  binance: managed,
+  hyperliquid: [...common.filter((id) => id !== "configuration"), "recover"],
   reader: ["capabilities", "sync", "operation", "recover"],
 };
 export function checkProvider(doc, profile) {
   const names = profiles[profile];
-  assert(names, "Choose alpaca or reader");
+  assert(names, "Choose alpaca, binance, hyperliquid or reader");
   const observed = {};
   for (const [path, route] of Object.entries(contract.paths)) {
     for (const [method, shared] of Object.entries(route)) {
@@ -99,16 +112,35 @@ export function checkProvider(doc, profile) {
               id + " " + code + " operation schema differs",
             );
         }
-      } else if (["detail", "register"].includes(id)) {
+      } else if (["detail", "register", "update"].includes(id)) {
         assert.deepEqual(
           project(doc, model),
-          project(contract, contract.components.schemas.AccountResponse),
+          project(
+            contract,
+            contract.components.schemas[
+              profile === "hyperliquid"
+                ? "AddressAccountResponse"
+                : "AccountResponse"
+            ],
+          ),
           id + " account shape differs",
         );
       } else if (id === "configuration") {
         for (const field of Object.keys(
           contract.components.schemas.ConnectorConfiguration.properties,
         )) {
+          if (field === "account_family" || field === "paper_environment") {
+            if (profile === "binance")
+              assert(
+                model.properties?.[field],
+                "Missing Binance market guard " + field,
+              );
+            continue;
+          }
+          if (field === "migrated_market_data_profiles") {
+            assert.equal(model.properties?.[field]?.type, "array");
+            continue;
+          }
           assert.deepEqual(
             project(doc, model.properties?.[field]),
             project(
@@ -140,13 +172,34 @@ export function checkProvider(doc, profile) {
     }
   }
   assert.equal(Object.keys(observed).length, names.length);
-  if (profile === "alpaca") {
+  if (profile === "alpaca" || profile === "binance") {
+    const patch = resolve(doc, jsonBody(observed.update.requestBody));
+    for (const field of [
+      "credentials",
+      "account_is_active",
+      "account_name",
+      "key_request_uid",
+    ])
+      assert(patch.properties[field], "Missing patch field " + field);
+    for (const id of ["keyRequest", "cancelRequest"]) {
+      const shape = resolve(doc, success(observed[id]));
+      for (const field of Object.keys(
+        contract.components.schemas.AccountKeyRequest.properties,
+      ))
+        assert(shape.properties[field], id + " missing " + field);
+    }
+    assert(
+      observed.deleteAccount.parameters.some(
+        (p) => p.name === "confirm" && p.required && p.in === "query",
+      ),
+    );
+
     const input = resolve(doc, jsonBody(observed.register.requestBody));
     assert(
       input?.properties?.credentials &&
         input.properties.environment &&
         input.properties.account_name,
-      "Missing Alpaca registration fields",
+      "Missing managed registration fields",
     );
     assert.deepEqual(
       input,

@@ -12,13 +12,41 @@ export const routes = {
     "method": "GET",
     "path": "/v1/accounts/discovery"
   },
+  "keyRequests": {
+    "method": "GET",
+    "path": "/v1/accounts/key-requests"
+  },
+  "keyRequest": {
+    "method": "GET",
+    "path": "/v1/accounts/key-requests/{key_request_uid}"
+  },
+  "cancelRequest": {
+    "method": "POST",
+    "path": "/v1/accounts/key-requests/{key_request_uid}/actions/cancel"
+  },
   "preflight": {
     "method": "POST",
     "path": "/v1/accounts/registration/preflight"
   },
+  "deleteAccount": {
+    "method": "DELETE",
+    "path": "/v1/accounts/{account_uid}"
+  },
   "detail": {
     "method": "GET",
     "path": "/v1/accounts/{account_uid}"
+  },
+  "update": {
+    "method": "PATCH",
+    "path": "/v1/accounts/{account_uid}"
+  },
+  "deletionReview": {
+    "method": "POST",
+    "path": "/v1/accounts/{account_uid}/actions/delete/preflight"
+  },
+  "removeKeys": {
+    "method": "POST",
+    "path": "/v1/accounts/{account_uid}/actions/remove-keys"
   },
   "sync": {
     "method": "POST",
@@ -84,6 +112,38 @@ export interface paths {
         get: operations["detail"];
         put?: never;
         post?: never;
+        delete: operations["deleteAccount"];
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/v1/accounts/{account_uid}/actions/delete/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deletionReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_uid}/actions/remove-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["removeKeys"];
         delete?: never;
         options?: never;
         head?: never;
@@ -186,6 +246,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/key-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["keyRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/key-requests/{key_request_uid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["keyRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/key-requests/{key_request_uid}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/registration/preflight": {
         parameters: {
             query?: never;
@@ -276,15 +384,45 @@ export interface components {
          */
         AccountCapabilities: {
             /**
+             * Activate
+             * @default false
+             */
+            activate?: boolean;
+            /**
+             * Bulk Capture
+             * @default false
+             */
+            bulk_capture?: boolean;
+            /**
+             * Bulk Remove Keys
+             * @default false
+             */
+            bulk_remove_keys?: boolean;
+            /**
+             * Delete
+             * @default false
+             */
+            delete?: boolean;
+            /**
              * Detail
              * @default false
              */
             detail?: boolean;
             /**
+             * Edit
+             * @default false
+             */
+            edit?: boolean;
+            /**
              * History
              * @default false
              */
             history?: boolean;
+            /**
+             * Key Requests
+             * @default false
+             */
+            key_requests?: boolean;
             /**
              * Latest
              * @default false
@@ -306,10 +444,56 @@ export interface components {
              */
             register?: boolean;
             /**
+             * Remove Keys
+             * @default false
+             */
+            remove_keys?: boolean;
+            /**
+             * Rotate
+             * @default false
+             */
+            rotate?: boolean;
+            /**
              * Sync
              * @default false
              */
             sync?: boolean;
+        };
+        /** AccountDeleted */
+        AccountDeleted: {
+            /** Account Uid */
+            account_uid: string;
+            /** Deleted */
+            deleted: boolean;
+            /** Deleted Portfolio Uids */
+            deleted_portfolio_uids: string[];
+            /** Deleted Signal Uids */
+            deleted_signal_uids: string[];
+            /** Ended Portfolio Count */
+            ended_portfolio_count: number;
+            /** Kept Portfolio Uids */
+            kept_portfolio_uids: string[];
+            /** Kept Signal Uids */
+            kept_signal_uids: string[];
+        };
+        /** AccountDeletionReview */
+        AccountDeletionReview: {
+            /** Account Uid */
+            account_uid: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Bars Feed Count */
+            bars_feed_count: number;
+            /** Blockers */
+            blockers: string[];
+            /** Ended Portfolio Count */
+            ended_portfolio_count: number;
+            /** Portfolio Count */
+            portfolio_count: number;
+            /** Signal Definition Count */
+            signal_definition_count: number;
+            /** Warnings */
+            warnings: string[];
         };
         /** AccountHolding */
         AccountHolding: {
@@ -354,6 +538,54 @@ export interface components {
              */
             time_index: string;
         };
+        /** AccountKeyRequest */
+        AccountKeyRequest: {
+            /** Account Name */
+            account_name: string | null;
+            /** Account Uid */
+            account_uid: string | null;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "register" | "rotate";
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Environment
+             * @enum {string}
+             */
+            environment: "paper" | "live";
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "completed" | "cancelled" | "expired";
+            /** Uid */
+            uid: string;
+        };
+        /** AccountKeyRequests */
+        AccountKeyRequests: {
+            /** Items */
+            items: components["schemas"]["AccountKeyRequest"][];
+        };
+        /** AccountKeysRemoved */
+        AccountKeysRemoved: {
+            /** Account Uid */
+            account_uid: string;
+            /** Keys Removed */
+            keys_removed: boolean;
+        };
         /**
          * AccountOwnerResponse
          * @description Who an account belongs to (ADR 0019): ``(uid, uid)`` for a Main Sequence user, or the
@@ -377,6 +609,26 @@ export interface components {
             /** Items */
             items: (components["schemas"]["AccountResponse"] | components["schemas"]["AddressAccountResponse"])[];
             pageInfo: components["schemas"]["ResourcePageInfo"];
+        };
+        /** AccountPatch */
+        AccountPatch: {
+            /**
+             * Account Is Active
+             * @default null
+             */
+            account_is_active?: boolean | null;
+            /**
+             * Account Name
+             * @default null
+             */
+            account_name?: string | null;
+            /** @default null */
+            credentials?: components["schemas"]["ManagedCredentials"] | null;
+            /**
+             * Key Request Uid
+             * @default null
+             */
+            key_request_uid?: string | null;
         };
         /**
          * AccountRecord
@@ -843,10 +1095,20 @@ export interface components {
          */
         ConnectorConfiguration: {
             /**
+             * Account Family
+             * @default null
+             */
+            account_family?: string | null;
+            /**
              * Agent Uid
              * @default null
              */
             agent_uid?: string | null;
+            /**
+             * Migrated Market Data Profiles
+             * @default null
+             */
+            migrated_market_data_profiles?: string[] | null;
             /**
              * Organization Environment Name
              * @default null
@@ -857,6 +1119,11 @@ export interface components {
              * @default null
              */
             organization_environment_uid?: string | null;
+            /**
+             * Paper Environment
+             * @default null
+             */
+            paper_environment?: string | null;
             /**
              * Request User Uid
              * @default null
@@ -890,6 +1157,40 @@ export interface components {
             /** Items */
             items: components["schemas"]["AccountHolding"][];
             pageInfo: components["schemas"]["ResourcePageInfo"];
+        };
+        /** ManagedCredentials */
+        ManagedCredentials: {
+            /**
+             * Api Key
+             * Format: password
+             */
+            api_key: string;
+            /**
+             * Secret Key
+             * Format: password
+             */
+            secret_key: string;
+            /**
+             * Source
+             * @constant
+             */
+            source: "managed";
+        };
+        /** ManagedRegistration */
+        ManagedRegistration: {
+            /** Account Name */
+            account_name: string;
+            credentials: components["schemas"]["ManagedCredentials"];
+            /**
+             * Environment
+             * @enum {string}
+             */
+            environment: "paper" | "live";
+            /**
+             * Key Request Uid
+             * @default null
+             */
+            key_request_uid?: string | null;
         };
         /** OperationError */
         OperationError: {
@@ -936,6 +1237,11 @@ export interface components {
          * @description Public preflight summary. Credentials are only in the provider's request.
          */
         RegistrationReview: {
+            /**
+             * Account Number
+             * @default null
+             */
+            account_number?: string | null;
             /** Account Unique Identifier */
             account_unique_identifier: string;
             /**
@@ -953,12 +1259,22 @@ export interface components {
             /** Cash Asset Identifiers To Ensure */
             cash_asset_identifiers_to_ensure?: string[];
             /**
+             * Credential Source
+             * @default null
+             */
+            credential_source?: string | null;
+            /**
              * Equity
              * @default null
              */
             equity?: number | string | null;
             /** Is Paper */
             is_paper: boolean;
+            /**
+             * Status
+             * @default null
+             */
+            status?: string | null;
             /** Unresolved Symbols */
             unresolved_symbols: string[];
             /** Would Write Holdings */
@@ -1230,6 +1546,101 @@ export interface operations {
             };
         };
     };
+    deleteAccount: {
+        parameters: {
+            query: {
+                /** @description Exactly DELETE followed by a space and the account UID. */
+                confirm: string;
+            };
+            header?: never;
+            path: {
+                account_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeleted"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPatch"];
+            };
+        };
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountRecord"];
+                };
+            };
+        };
+    };
+    deletionReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionReview"];
+                };
+            };
+        };
+    };
+    removeKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKeysRemoved"];
+                };
+            };
+        };
+    };
     sync: {
         parameters: {
             query?: never;
@@ -1375,6 +1786,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResourceDiscoveryResponse"];
+                };
+            };
+        };
+    };
+    keyRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKeyRequests"];
+                };
+            };
+        };
+    };
+    keyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_request_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKeyRequest"];
+                };
+            };
+        };
+    };
+    cancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_request_uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account connector response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKeyRequest"];
                 };
             };
         };

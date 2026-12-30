@@ -17,7 +17,7 @@ consuming site alongside the peer dependencies. Match its React and Command
 Center SDK versions. The reference build uses SDK 0.5.23.
 
 ```sh
-npm install /path/to/dev-mainsequence-markets-connectors-0.1.0.tgz
+npm install /path/to/dev-mainsequence-markets-connectors-0.2.1.tgz
 ```
 
 Include the SDK theme and styles once, followed by the library CSS.
@@ -40,8 +40,8 @@ export function App({ transport, sessionKey }: { transport: ApiTransport; sessio
 The example above is read-only. Add a `registration` adapter to enable writes
 where supported. [Two tested provider adapters](examples/adapters.tsx) show
 the Alpaca paper/live payload and an address-only payload. The latter is a
-contract example. The current Hyperliquid API supports operations on known
-accounts and has no registration or account list route.
+contract example for readers such as Hyperliquid. Older readers can support
+only sync and operation lookup on known accounts.
 
 ### Identity and scope
 
@@ -95,11 +95,50 @@ is probed to discover capabilities. The client also provides an opt-in
 | `HoldingsExplorer` | Separate paginated latest and history views. Discovery uses SDK contracts. Set `discovery: false` for providers without discovery routes. |
 | `AccountSync` | One bodyless POST, followed by bounded GET polling. Failed operations, steps, saved flat sets and deferred allocation remain visible. Explicit recovery also requires a provider eligibility callback. |
 
-For Alpaca, keep the current site-owned assistant, key requests, rotation,
-delete preflight, assets, bars and portfolios in place. The safest migration
-starts by composing individual components under the site's existing transport.
-The example adapter demonstrates direct registration only. Installing this
-library does not replace Alpaca's full accounts page.
+### Managed accounts
+
+Alpaca and Binance use `AccountWorkspace` under their existing navigation.
+Both share `managedBrokerCapabilities` for pre-switch releases. Use this adapter
+only on brokers that implement the same managed-key API. `initialAccount`
+preserves links from another page within the same authenticated session.
+`AccountPresentation` supports holding labels, quantity and time formatting,
+and optional sync progress and error dialogs. Managed options supply provider
+copy, Agent names, credential guidance and deletion receipts.
+
+Hyperliquid uses `ConnectorApplication` with an address adapter and a single
+mainnet environment. Its `disabled` list keeps bulk account mutations off. Credential
+entry and key requests are exclusive to the managed workspace.
+ Use a separate authenticated
+transport for each release. Disable automatic write retries at the bridge.
+`requestWithStartupRetry` retries only an explicitly retryable GET returning
+503 with `dependency_starting`. It honors cancellation and a bounded Retry-After.
+
+```tsx
+requireMarket(configuration, market, "binance_demo");
+const sessionKey = connectorSessionKey({
+  provider: "binance", market, release, user, tenant,
+});
+return <AccountWorkspace sessionKey={sessionKey} transport={transport}
+  provider={market === "spot" ? "Binance Spot" : "Binance USD-M Futures"}
+  managed={{paperLabel: "Binance Demo (paper)", liveLabel: "Live"}}
+  presentation={presentation} legacyCapabilities={legacyCapabilities}
+  disabled={market === "usdm" ? futuresRestrictions : undefined} />;
+```
+
+Render `MarketSelector` outside the session. Reconnect and verify configuration
+before rendering the workspace after a change. Keep the legacy mapping and
+restriction array stable across renders. `disabled` can only remove features.
+Supply `AccountPresentation` callbacks for metrics, summary fields, access,
+timestamps and environment labels. Set `environments: false` for a single network.
+
+A managed connector may explicitly enable `edit`, `activate`, `rotate`,
+`remove_keys`, `delete`, `key_requests`, `bulk_capture` and `bulk_remove_keys`.
+The last two also require matching discovery endpoints and preflights. The
+workspace uses write-only inputs, discards them on environment changes, and
+requires review before registration. A pending Agent request is checked again
+before opening the corresponding form. Key removal preserves the account.
+Deletion requires an allowed review and the exact confirmation word. The
+server must recheck ownership, request scope, expiry and blockers at write time.
 
 ## Contracts
 
@@ -114,12 +153,15 @@ python -IB -m ms_markets_connectors.contracts.explorer > schemas/connector-v1.js
 npm run generate
 npm run contracts:python -- /path/to/python
 npm run contracts:provider -- alpaca /path/to/alpaca-openapi.json
-npm run contracts:provider -- reader /path/to/hyperliquid-openapi.json
+npm run contracts:provider -- binance /path/to/spot-openapi.json
+npm run contracts:provider -- binance /path/to/usdm-openapi.json
+npm run contracts:provider -- hyperliquid /path/to/hyperliquid-openapi.json
 ```
 
 Use a Python installation containing the companion exporter. Supply each
 provider's local FastAPI `app.openapi()` JSON. These checks do not contact
-production. The profiles cover 13 Alpaca operations and four reader operations.
+production. The profiles cover 20 managed operations for Alpaca and Binance,
+13 for Hyperliquid and four for the older `reader` profile.
 Alpaca publishes generic page rows and preflight dictionaries. Its OpenAPI
 document alone cannot verify their contents. Runtime validation and browser
 tests exercise those payloads with the actual discovery metadata.

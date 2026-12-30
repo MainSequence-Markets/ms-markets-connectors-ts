@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@dev-mainsequence/command-center-sdk/controls";
 import {
   canSync,
@@ -11,6 +11,11 @@ import type { Account, AccountSyncOperation } from "./contracts.js";
 export interface AccountSyncProps {
   account: Account;
   client: ConnectorClient;
+  feedback?: (state: {
+    pending: boolean;
+    error?: string;
+    dismiss: () => void;
+  }) => ReactNode;
   onSettled?: (op: AccountSyncOperation) => void;
   /** Recovery is a separate, explicit action with a provider-defined eligibility policy. */
   canRecover?: (op: AccountSyncOperation) => boolean;
@@ -22,6 +27,7 @@ function SyncSession({
   account,
   client,
   onSettled,
+  feedback,
   canRecover,
 }: AccountSyncProps) {
   const [op, setOperation] = useState<AccountSyncOperation>();
@@ -53,7 +59,13 @@ function SyncSession({
         signal: ctrl.signal,
         onProgress: setOperation,
       });
-      if (!ctrl.signal.aborted) onSettled?.(finished);
+      if (!ctrl.signal.aborted) {
+        onSettled?.(finished);
+        if (feedback && finished.status === "failed")
+          setError(
+            finished.error?.message || "The account did not finish syncing.",
+          );
+      }
     } catch {
       if (!ctrl.signal.aborted)
         setError(
@@ -102,7 +114,9 @@ function SyncSession({
         )}
         {pending && <span role="status">Syncing holdings…</span>}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {feedback
+        ? feedback({ pending, error, dismiss: () => setError("") })
+        : error && <p role="alert">{error}</p>}
       {op && (
         <>
           <p>
@@ -122,7 +136,9 @@ function SyncSession({
                 {result.holdings_set_uid
                   ? "Snapshot saved"
                   : "No published snapshot"}{" "}
-                · {result.holdings_rows} rows · {result.time_index}
+                · {result.holdings_rows}{" "}
+                {result.holdings_rows === 1 ? "row" : "rows"} ·{" "}
+                {result.time_index}
               </p>
               {result.holdings_set_uid && (
                 <p>
@@ -130,9 +146,24 @@ function SyncSession({
                 </p>
               )}
               {deferred ? (
-                <p>Allocation deferred · {deferred.message}</p>
+                <>
+                  <p>Allocation deferred · {deferred.message}</p>
+                  <ul>
+                    {deferred.portfolios?.map((portfolio) => (
+                      <li key={portfolio.portfolio_uid}>
+                        {portfolio.portfolio_uid} ·{" "}
+                        {portfolio.first_rebalance_at ?? "No date available"} ·{" "}
+                        {portfolio.recorded
+                          ? "Recorded"
+                          : "Pending first rebalance"}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : result.allocation_applied ? (
+                <p>Allocation applied</p>
               ) : (
-                result.allocation_applied && <p>Allocation applied</p>
+                feedback && <p>No new allocation.</p>
               )}
             </>
           )}

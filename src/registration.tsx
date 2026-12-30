@@ -23,6 +23,16 @@ export interface RegistrationAdapter<Draft extends object> {
   validate?: (draft: Draft) => string | undefined;
   review?: (summary: RegistrationReview) => ReactNode;
   blocked?: (summary: RegistrationReview) => boolean;
+  matchesReview?: (draft: Draft, summary: RegistrationReview) => boolean;
+  canConfirm?: (draft: Draft) => boolean;
+  environmentLabel?: (paper: boolean) => string;
+  alwaysShowConfirmation?: boolean;
+  canReview?: (draft: Draft) => boolean;
+  errorMessage?: (
+    error: unknown,
+    commit: boolean,
+    draft: Draft,
+  ) => string | undefined;
 }
 export interface AccountRegistrationProps<Draft extends object> {
   client: ConnectorClient;
@@ -72,6 +82,8 @@ export function AccountRegistration<Draft extends object>({
     setPending(true);
     setError("");
     try {
+      if (commit && adapter.canConfirm && !adapter.canConfirm(draft))
+        throw new Error("Expired review.");
       if (!commit) {
         resetReview();
         const issue = adapter.validate?.(draft);
@@ -97,6 +109,10 @@ export function AccountRegistration<Draft extends object>({
         }
         const summary = await client.preflight(body, ctrl.signal);
         if (!ctrl.signal.aborted) {
+          if (adapter.matchesReview && !adapter.matchesReview(draft, summary)) {
+            setError("The review does not match the selected environment.");
+            return;
+          }
           reviewed.current = body;
           setPlan(summary);
         }
@@ -108,13 +124,14 @@ export function AccountRegistration<Draft extends object>({
           onRegistered(row);
         }
       }
-    } catch {
+    } catch (error) {
       if (!ctrl.signal.aborted) {
         resetReview();
         setError(
-          commit
-            ? "Registration was not confirmed. Check the account list before retrying."
-            : "Could not review this account. Check the fields and try again.",
+          adapter.errorMessage?.(error, commit, draft) ??
+            (commit
+              ? "Registration was not confirmed. Check the account list before retrying."
+              : "Could not review this account. Check the fields and try again."),
         );
       }
     } finally {
@@ -127,7 +144,7 @@ export function AccountRegistration<Draft extends object>({
   return (
     <ApplicationCard header={<h2>Register account</h2>}>
       <form
-        className="msc-fields"
+        className="msc-fields workflow-form"
         autoComplete="off"
         onSubmit={(e) => {
           e.preventDefault();
@@ -136,16 +153,30 @@ export function AccountRegistration<Draft extends object>({
       >
         <Fields value={draft} onChange={change} disabled={pending} />
         {plan && (
-          <div aria-live="polite">
+          <div
+            aria-live="polite"
+            role="region"
+            aria-label="Registration review"
+          >
             <h3>Registration review</h3>
+            <strong>{allowed ? "Ready" : "Blocked"}</strong>
             <p>
               {plan.account_unique_identifier} ·{" "}
-              {plan.is_paper ? "Paper" : "Live"} · {plan.would_write_holdings}{" "}
-              holdings
+              <span>
+                {adapter.environmentLabel?.(plan.is_paper) ??
+                  (plan.is_paper ? "Paper" : "Live")}
+              </span>{" "}
+              · {plan.would_write_holdings} holdings
             </p>
             {plan.unresolved_symbols.length > 0 && (
               <p role="alert">
-                Unresolved assets · {plan.unresolved_symbols.join(", ")}
+                Unresolved assets ·{" "}
+                {plan.unresolved_symbols.map((symbol, index) => (
+                  <span key={index}>
+                    {index > 0 && ", "}
+                    <span>{symbol}</span>
+                  </span>
+                ))}
               </p>
             )}
             {plan.blockers?.map((message, i) => (
@@ -166,11 +197,13 @@ export function AccountRegistration<Draft extends object>({
           <Button
             type="submit"
             variant={plan ? "secondary" : "primary"}
-            disabled={pending}
+            disabled={
+              pending || (adapter.canReview && !adapter.canReview(draft))
+            }
           >
             Review registration
           </Button>
-          {plan && (
+          {(plan || adapter.alwaysShowConfirmation) && (
             <Button
               variant="primary"
               type="button"

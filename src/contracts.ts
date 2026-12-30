@@ -11,4 +11,18 @@ export type ConnectorConfiguration = S["ConnectorConfiguration"];
 export type Catalog = S["ExplorerCatalog"];
 export type RegistrationReview = S["RegistrationReview"];
 export type AddressRegistration = S["AddressRegistration"];
-export type AccountCapabilities = Required<S["AccountCapabilities"]>;
+export type AccountCapabilities = S["AccountCapabilities"] &
+  Required<
+    Pick<
+      S["AccountCapabilities"],
+      "list" | "detail" | "register" | "sync" | "latest" | "history" | "recover"
+    >
+  >;
+export type AccountDeletionReview = S["AccountDeletionReview"];
+export type AccountDeleted = S["AccountDeleted"];
+export type AccountKeyRequest = S["AccountKeyRequest"];
+export type AccountKeyRequests = S["AccountKeyRequests"];
+export type AccountKeysRemoved = S["AccountKeysRemoved"];
+export type AccountPatch = S["AccountPatch"];
+export type ManagedRegistration = S["ManagedRegistration"];
+export type ManagedCredentials = S["ManagedCredentials"];

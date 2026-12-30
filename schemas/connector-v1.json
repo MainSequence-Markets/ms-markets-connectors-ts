@@ -5,14 +5,44 @@
         "additionalProperties": false,
         "description": "Exact switches. Servers must also authorize each request.",
         "properties": {
+          "activate": {
+            "default": false,
+            "title": "Activate",
+            "type": "boolean"
+          },
+          "bulk_capture": {
+            "default": false,
+            "title": "Bulk Capture",
+            "type": "boolean"
+          },
+          "bulk_remove_keys": {
+            "default": false,
+            "title": "Bulk Remove Keys",
+            "type": "boolean"
+          },
+          "delete": {
+            "default": false,
+            "title": "Delete",
+            "type": "boolean"
+          },
           "detail": {
             "default": false,
             "title": "Detail",
             "type": "boolean"
           },
+          "edit": {
+            "default": false,
+            "title": "Edit",
+            "type": "boolean"
+          },
           "history": {
             "default": false,
             "title": "History",
+            "type": "boolean"
+          },
+          "key_requests": {
+            "default": false,
+            "title": "Key Requests",
             "type": "boolean"
           },
           "latest": {
@@ -35,6 +65,16 @@
             "title": "Register",
             "type": "boolean"
           },
+          "remove_keys": {
+            "default": false,
+            "title": "Remove Keys",
+            "type": "boolean"
+          },
+          "rotate": {
+            "default": false,
+            "title": "Rotate",
+            "type": "boolean"
+          },
           "sync": {
             "default": false,
             "title": "Sync",
@@ -42,6 +82,120 @@
           }
         },
         "title": "AccountCapabilities",
+        "type": "object"
+      },
+      "AccountDeleted": {
+        "properties": {
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "deleted_portfolio_uids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Deleted Portfolio Uids",
+            "type": "array"
+          },
+          "deleted_signal_uids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Deleted Signal Uids",
+            "type": "array"
+          },
+          "ended_portfolio_count": {
+            "minimum": 0,
+            "title": "Ended Portfolio Count",
+            "type": "integer"
+          },
+          "kept_portfolio_uids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kept Portfolio Uids",
+            "type": "array"
+          },
+          "kept_signal_uids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kept Signal Uids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_uid",
+          "deleted",
+          "ended_portfolio_count",
+          "deleted_portfolio_uids",
+          "kept_portfolio_uids",
+          "deleted_signal_uids",
+          "kept_signal_uids"
+        ],
+        "title": "AccountDeleted",
+        "type": "object"
+      },
+      "AccountDeletionReview": {
+        "properties": {
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "bars_feed_count": {
+            "minimum": 0,
+            "title": "Bars Feed Count",
+            "type": "integer"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "ended_portfolio_count": {
+            "minimum": 0,
+            "title": "Ended Portfolio Count",
+            "type": "integer"
+          },
+          "portfolio_count": {
+            "minimum": 0,
+            "title": "Portfolio Count",
+            "type": "integer"
+          },
+          "signal_definition_count": {
+            "minimum": 0,
+            "title": "Signal Definition Count",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_uid",
+          "allowed",
+          "blockers",
+          "warnings",
+          "portfolio_count",
+          "signal_definition_count",
+          "bars_feed_count",
+          "ended_portfolio_count"
+        ],
+        "title": "AccountDeletionReview",
         "type": "object"
       },
       "AccountHolding": {
@@ -147,6 +301,134 @@
         "title": "AccountHolding",
         "type": "object"
       },
+      "AccountKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Name"
+          },
+          "account_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Uid"
+          },
+          "action": {
+            "enum": [
+              "register",
+              "rotate"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "paper",
+              "live"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "completed",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "uid": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "action",
+          "account_name",
+          "environment",
+          "account_uid",
+          "status",
+          "created_at",
+          "expires_at",
+          "completed_at"
+        ],
+        "title": "AccountKeyRequest",
+        "type": "object"
+      },
+      "AccountKeyRequests": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountKeyRequest"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AccountKeyRequests",
+        "type": "object"
+      },
+      "AccountKeysRemoved": {
+        "properties": {
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "keys_removed": {
+            "title": "Keys Removed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account_uid",
+          "keys_removed"
+        ],
+        "title": "AccountKeysRemoved",
+        "type": "object"
+      },
       "AccountOwnerResponse": {
         "additionalProperties": false,
         "description": "Who an account belongs to (ADR 0019): ``(uid, uid)`` for a Main Sequence user, or the\ngateway application's workload User UID and its opaque person id for an external person.",
@@ -219,6 +501,64 @@
           "pageInfo"
         ],
         "title": "AccountPage",
+        "type": "object"
+      },
+      "AccountPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "account_is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account Is Active"
+          },
+          "account_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account Name"
+          },
+          "credentials": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedCredentials"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "key_request_uid": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Key Request Uid"
+          }
+        },
+        "title": "AccountPatch",
         "type": "object"
       },
       "AccountRecord": {
@@ -1155,6 +1495,18 @@
       "ConnectorConfiguration": {
         "description": "Optional server-supplied project metadata. Callers never choose the acting user.",
         "properties": {
+          "account_family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account Family"
+          },
           "agent_uid": {
             "anyOf": [
               {
@@ -1166,6 +1518,21 @@
             ],
             "default": null,
             "title": "Agent Uid"
+          },
+          "migrated_market_data_profiles": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Migrated Market Data Profiles"
           },
           "organization_environment_name": {
             "anyOf": [
@@ -1190,6 +1557,18 @@
             ],
             "default": null,
             "title": "Organization Environment Uid"
+          },
+          "paper_environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Paper Environment"
           },
           "request_user_uid": {
             "anyOf": [
@@ -1290,6 +1669,80 @@
         "title": "HoldingsPage",
         "type": "object"
       },
+      "ManagedCredentials": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "format": "password",
+            "minLength": 1,
+            "title": "Api Key",
+            "type": "string",
+            "writeOnly": true
+          },
+          "secret_key": {
+            "format": "password",
+            "minLength": 1,
+            "title": "Secret Key",
+            "type": "string",
+            "writeOnly": true
+          },
+          "source": {
+            "const": "managed",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "api_key",
+          "secret_key"
+        ],
+        "title": "ManagedCredentials",
+        "type": "object"
+      },
+      "ManagedRegistration": {
+        "additionalProperties": false,
+        "properties": {
+          "account_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Account Name",
+            "type": "string"
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/ManagedCredentials"
+          },
+          "environment": {
+            "enum": [
+              "paper",
+              "live"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "key_request_uid": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Key Request Uid"
+          }
+        },
+        "required": [
+          "account_name",
+          "environment",
+          "credentials"
+        ],
+        "title": "ManagedRegistration",
+        "type": "object"
+      },
       "OperationError": {
         "additionalProperties": false,
         "properties": {
@@ -1388,6 +1841,18 @@
       "RegistrationReview": {
         "description": "Public preflight summary. Credentials are only in the provider's request.",
         "properties": {
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account Number"
+          },
           "account_unique_identifier": {
             "title": "Account Unique Identifier",
             "type": "string"
@@ -1426,6 +1891,18 @@
             "title": "Cash Asset Identifiers To Ensure",
             "type": "array"
           },
+          "credential_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Credential Source"
+          },
           "equity": {
             "anyOf": [
               {
@@ -1444,6 +1921,18 @@
           "is_paper": {
             "title": "Is Paper",
             "type": "boolean"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
           },
           "unresolved_symbols": {
             "items": {
@@ -1964,7 +2453,7 @@
   },
   "info": {
     "title": "Markets connector accounts",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2075,6 +2564,78 @@
         }
       }
     },
+    "/v1/accounts/key-requests": {
+      "get": {
+        "operationId": "keyRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKeyRequests"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/key-requests/{key_request_uid}": {
+      "get": {
+        "operationId": "keyRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_request_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKeyRequest"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/key-requests/{key_request_uid}/actions/cancel": {
+      "post": {
+        "operationId": "cancelRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_request_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKeyRequest"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
     "/v1/accounts/registration/preflight": {
       "post": {
         "operationId": "preflight",
@@ -2106,6 +2667,40 @@
       }
     },
     "/v1/accounts/{account_uid}": {
+      "delete": {
+        "operationId": "deleteAccount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exactly DELETE followed by a space and the account UID.",
+            "in": "query",
+            "name": "confirm",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeleted"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      },
       "get": {
         "operationId": "detail",
         "parameters": [
@@ -2124,6 +2719,95 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountRecord"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRecord"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/actions/delete/preflight": {
+      "post": {
+        "operationId": "deletionReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionReview"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/actions/remove-keys": {
+      "post": {
+        "operationId": "removeKeys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKeysRemoved"
                 }
               }
             },

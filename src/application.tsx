@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { sessionTransport } from "./session.js";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ApplicationNavigationPanel,
   type NavigationApplicationDefinition,
@@ -12,7 +13,7 @@ import {
   type ConnectorClient,
   type LegacyCapabilities,
 } from "./client.js";
-import type { Catalog } from "./contracts.js";
+import type { Catalog, AccountCapabilities } from "./contracts.js";
 import { AccountExplorer, type AccountExplorerProps } from "./explorer.js";
 
 export interface ConnectorPage extends NavigationDestinationDefinition {
@@ -28,6 +29,8 @@ export interface ConnectorDefinition<Draft extends object> {
   >;
   /** A compatibility adapter for human-readable legacy catalogs only. */
   legacyCapabilities?: LegacyCapabilities;
+  /** Optional restrictions can only turn off capabilities. */
+  disabled?: readonly (keyof AccountCapabilities)[];
   pages?: readonly ConnectorPage[];
 }
 export function defineConnector<Draft extends object>(
@@ -60,7 +63,7 @@ function Session<Draft extends object>({
   connector,
   transport,
 }: ApplicationProps<Draft>) {
-  const client = useMemo(() => createConnectorClient(transport), [transport]);
+  const [client, setClient] = useState<ConnectorClient>();
   const [catalog, setCatalog] = useState<Catalog>();
   const [failed, setFailed] = useState(false);
   const [revision, retry] = useState(0);
@@ -69,7 +72,11 @@ function Session<Draft extends object>({
     setFailed(false);
     setCatalog(undefined);
     const request = new AbortController();
-    client
+    const scoped = createConnectorClient(
+      sessionTransport(transport, request.signal),
+    );
+    setClient(scoped);
+    scoped
       .capabilities(request.signal)
       .then((result) => {
         if (!request.signal.aborted) setCatalog(result);
@@ -78,7 +85,7 @@ function Session<Draft extends object>({
         if (!request.signal.aborted) setFailed(true);
       });
     return () => request.abort();
-  }, [client, revision]);
+  }, [transport, revision]);
   if (failed)
     return (
       <div role="alert">
@@ -88,8 +95,13 @@ function Session<Draft extends object>({
         </Button>
       </div>
     );
-  if (!catalog) return <p role="status">Loading connector capabilities…</p>;
-  const features = accountCapabilities(catalog, connector.legacyCapabilities);
+  if (!client || !catalog)
+    return <p role="status">Loading connector capabilities…</p>;
+  const features = accountCapabilities(
+    catalog,
+    connector.legacyCapabilities,
+    connector.disabled,
+  );
   const showAccounts =
     features.list || (features.register && connector.accounts?.registration);
   const pages = connector.pages?.filter((page) => page.visible(catalog)) ?? [];

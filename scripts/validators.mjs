@@ -14,6 +14,15 @@ addFormats(ajv);
 const exportsMap = {};
 for (const name of [
   "ConnectorConfiguration",
+  "AccountDeletionReview",
+  "AccountDeleted",
+  "AccountKeyRequest",
+  "AccountKeyRequests",
+  "AccountKeysRemoved",
+  "AccountPatch",
+  "ManagedRegistration",
+  "ManagedCredentials",
+
   "ExplorerCatalog",
   "AccountPage",
   "AccountRecord",

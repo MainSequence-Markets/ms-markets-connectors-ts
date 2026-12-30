@@ -1,8 +1,15 @@
 import type { StaticSiteIframeClient } from "@dev-mainsequence/command-center-sdk/embed";
-import { parseResourceDiscovery } from "@dev-mainsequence/command-center-sdk/resource";
+import {
+  createHttpResourceAdapter,
+  type ResourceHttpRequest,
+  parseResourceDiscovery,
+} from "@dev-mainsequence/command-center-sdk/resource";
 import type { ResourceListRequest } from "@dev-mainsequence/command-center-sdk/resource";
 import type {
   Account,
+  AccountPatch,
+  AccountKeyRequest,
+  AccountDeletionReview,
   AccountCapabilities,
   Catalog,
   AccountSyncOperation,
@@ -14,6 +21,38 @@ import * as valid from "./validators.js";
 /** The site owns identity, the iframe handshake, and the release. Reject non-2xx responses. */
 export interface ApiTransport {
   request(path: string, init?: RequestInit): Promise<unknown>;
+}
+
+/** Retry only a dependency explicitly starting on a read. Never replay a mutation. */
+export async function requestWithStartupRetry(
+  send: () => Promise<Response>,
+  init?: RequestInit,
+): Promise<Response> {
+  const signal = init?.signal ?? new AbortController().signal;
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted();
+    const response = await send();
+    signal.throwIfAborted();
+    if (
+      (init?.method ?? "GET") !== "GET" ||
+      attempt >= 3 ||
+      response.status !== 503
+    )
+      return response;
+    const seconds = Number(response.headers.get("Retry-After") ?? "1");
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 15)
+      return response;
+    const body = await response
+      .clone()
+      .json()
+      .catch(() => undefined);
+    if (
+      body?.detail?.code !== "dependency_starting" ||
+      body.detail.retryable !== true
+    )
+      return response;
+    await pause(Math.max(250, seconds * 1000), signal);
+  }
 }
 
 /** Construct only after Command Center supplies its first trusted host context. */
@@ -31,8 +70,8 @@ export function createDelegatedTransport(
         new Headers(init?.headers).has("Authorization")
       )
         throw new Error("Invalid connector request.");
-      const response = await bridge.fetchFastApi(
-        { resourceReleaseUid, path },
+      const response = await requestWithStartupRetry(
+        () => bridge.fetchFastApi({ resourceReleaseUid, path }, init),
         init,
       );
       if (!response.ok)
@@ -48,9 +87,44 @@ export type LegacyCapabilities = (
   catalog: Catalog,
 ) => Partial<AccountCapabilities>;
 
+/** Adapter for brokers with the v1 accounts and holdings verbs and managed-key routes. */
+export const managedBrokerCapabilities: LegacyCapabilities = ({
+  capabilities,
+}) => {
+  const actions = (key: string) =>
+    capabilities.find(
+      (item) => item.key === key && item.surfaces.includes("api"),
+    )?.actions ?? [];
+  const accounts = actions("accounts");
+  const list = accounts.includes("list");
+  const holdings = actions("holdings").includes("list");
+  const register =
+    accounts.includes("plan registration") && accounts.includes("register");
+  const update = accounts.includes("update");
+  const remove = accounts.includes("remove");
+  const sync = accounts.includes("sync holdings");
+  return {
+    list,
+    detail: list,
+    register,
+    latest: holdings,
+    history: holdings,
+    sync,
+    edit: update,
+    activate: update,
+    rotate: update,
+    remove_keys: remove,
+    delete: remove,
+    key_requests: register || update,
+    bulk_capture: sync,
+    bulk_remove_keys: remove,
+  };
+};
+
 export function accountCapabilities(
   catalog: Catalog,
   legacy?: LegacyCapabilities,
+  disabled: readonly (keyof AccountCapabilities)[] = [],
 ): AccountCapabilities {
   const account = catalog.capabilities.find(
     (c) => c.key === "accounts" && c.surfaces.includes("api"),
@@ -59,7 +133,7 @@ export function accountCapabilities(
     ? (catalog.accounts ??
       legacy?.(catalog) ?? { sync: account.actions.includes("sync") })
     : {};
-  return {
+  const features: AccountCapabilities = {
     list: flags.list === true,
     detail: flags.detail === true,
     register: flags.register === true,
@@ -67,7 +141,17 @@ export function accountCapabilities(
     history: flags.history === true,
     sync: flags.sync === true,
     recover: flags.recover === true,
+    edit: flags.edit === true,
+    activate: flags.activate === true,
+    rotate: flags.rotate === true,
+    remove_keys: flags.remove_keys === true,
+    delete: flags.delete === true,
+    key_requests: flags.key_requests === true,
+    bulk_capture: flags.bulk_capture === true,
+    bulk_remove_keys: flags.bulk_remove_keys === true,
   };
+  for (const field of disabled) features[field] = false;
+  return features;
 }
 
 export function canRegister(review: RegistrationReview) {
@@ -132,6 +216,26 @@ function listQuery(
   return "?" + params;
 }
 
+export function validKeys(credentials: {
+  api_key: string;
+  secret_key: string;
+}) {
+  const a = credentials.api_key.trim(),
+    b = credentials.secret_key.trim();
+  return Boolean(a && b && a !== b);
+}
+
+export function isPendingRequest(request: AccountKeyRequest) {
+  return (
+    request.status === "pending" &&
+    request.completed_at === null &&
+    (request.action === "rotate"
+      ? Boolean(request.account_uid)
+      : request.account_uid === null) &&
+    Date.parse(request.expires_at) > Date.now()
+  );
+}
+
 export function createConnectorClient(transport: ApiTransport) {
   async function call<T>(
     key: keyof typeof routes,
@@ -189,18 +293,158 @@ export function createConnectorClient(transport: ApiTransport) {
     return op;
   }
   return {
+    bulk(features: AccountCapabilities) {
+      const adapter = createHttpResourceAdapter<Account, string, never>({
+        endpoints: {
+          list: routes.accounts.path,
+          discovery: routes.discovery.path,
+        },
+        normalizeList: (page) => page,
+        client: {
+          async request<T>({
+            method,
+            path,
+            body,
+            signal,
+          }: ResourceHttpRequest) {
+            const action =
+              /^\/v1\/accounts\/actions\/(capture-holdings|remove-keys)(?:\/preflight)?$/.exec(
+                path,
+              )?.[1];
+            if (
+              method !== "POST" ||
+              !action ||
+              (action === "capture-holdings"
+                ? !features.bulk_capture
+                : !features.bulk_remove_keys || !features.remove_keys)
+            )
+              throw new Error("Unsupported account action.");
+            return (await transport.request(path, {
+              method,
+              signal,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            })) as T;
+          },
+        },
+      });
+      return {
+        preflightBulkAction: adapter.preflightBulkAction,
+        executeBulkAction: adapter.executeBulkAction,
+      };
+    },
+    async update(uid: string, patch: AccountPatch, signal?: AbortSignal) {
+      if (
+        !valid.AccountPatch(patch) ||
+        !Object.keys(patch).length ||
+        (patch.account_name !== undefined && !patch.account_name?.trim()) ||
+        (patch.key_request_uid !== undefined &&
+          !patch.key_request_uid?.trim()) ||
+        Object.values(patch).some((value) => value == null) ||
+        (patch.key_request_uid && !patch.credentials) ||
+        (patch.credentials && !validKeys(patch.credentials))
+      )
+        throw new Error("Invalid account changes.");
+      const row = await call("update", valid.AccountRecord, {
+        uid,
+        body: patch,
+        signal,
+      });
+      if (row.account_uid !== uid) throw new Error("Mismatched account.");
+      return row;
+    },
+    async removeKeys(uid: string, confirmation: string, signal?: AbortSignal) {
+      if (confirmation !== "REMOVE")
+        throw new Error("Missing removal confirmation.");
+      const result = await call("removeKeys", valid.AccountKeysRemoved, {
+        uid,
+        signal,
+      });
+      if (result.account_uid !== uid || !result.keys_removed)
+        throw new Error("Removal unconfirmed.");
+      return result;
+    },
+    async deletionReview(uid: string, signal?: AbortSignal) {
+      const plan = await call("deletionReview", valid.AccountDeletionReview, {
+        uid,
+        signal,
+      });
+      if (plan.account_uid !== uid)
+        throw new Error("Mismatched deletion review.");
+      return plan;
+    },
+    async deleteAccount(
+      uid: string,
+      plan: AccountDeletionReview,
+      confirmation: string,
+      signal?: AbortSignal,
+    ) {
+      if (
+        confirmation !== "DELETE" ||
+        !valid.AccountDeletionReview(plan) ||
+        plan.account_uid !== uid ||
+        !plan.allowed ||
+        plan.blockers.length
+      )
+        throw new Error("Deletion blocked.");
+      const result = await call("deleteAccount", valid.AccountDeleted, {
+        uid,
+        signal,
+        query: "?confirm=" + encodeURIComponent("DELETE " + uid),
+      });
+      if (result.account_uid !== uid || !result.deleted)
+        throw new Error("Deletion unconfirmed.");
+      return result;
+    },
+    async keyRequests(signal?: AbortSignal) {
+      const page = await call("keyRequests", valid.AccountKeyRequests, {
+        signal,
+      });
+      return page.items.filter(isPendingRequest);
+    },
+    async keyRequest(uid: string, signal?: AbortSignal) {
+      const item = await call("keyRequest", valid.AccountKeyRequest, {
+        uid,
+        signal,
+      });
+      if (item.uid !== uid || !isPendingRequest(item))
+        throw new Error("Request unavailable.");
+      return item;
+    },
+    async cancelRequest(uid: string, signal?: AbortSignal) {
+      const item = await call("cancelRequest", valid.AccountKeyRequest, {
+        uid,
+        signal,
+      });
+      if (item.uid !== uid || item.status !== "cancelled")
+        throw new Error("Cancellation unconfirmed.");
+      return item;
+    },
     async discovery(
       kind: "discovery" | "latestDiscovery" | "historyDiscovery",
       uid?: string,
       signal?: AbortSignal,
+      features?: AccountCapabilities,
     ) {
       const response = await transport.request(pathFor(kind, uid), {
         method: "GET",
         signal,
       });
       const discovery = parseResourceDiscovery(response);
-      // The explorer has no bulk mutation handlers. Don't advertise provider-specific actions.
-      return { ...discovery, bulk_actions: [] };
+      return {
+        ...discovery,
+        bulk_actions: discovery.bulk_actions.filter(
+          (action) =>
+            kind === "discovery" &&
+            action.method === "POST" &&
+            ((action.id === "capture-holdings" && features?.bulk_capture) ||
+              (action.id === "remove-keys" &&
+                features?.bulk_remove_keys &&
+                features.remove_keys)) &&
+            action.endpoint === "/v1/accounts/actions/" + action.id &&
+            action.preflight_endpoint === action.endpoint + "/preflight",
+        ),
+      };
     },
     configuration: (signal?: AbortSignal) =>
       call("configuration", valid.ConnectorConfiguration, { signal }),
