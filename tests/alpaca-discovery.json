@@ -1,0 +1,342 @@
+{
+  "capabilities": {
+    "capabilities": [
+      {
+        "key": "accounts",
+        "name": "Accounts",
+        "purpose": "Represent and refresh an Alpaca brokerage account in ms-markets.",
+        "contents": [
+          "account identity",
+          "paper or live environment",
+          "account status",
+          "balances and buying power",
+          "Alpaca account details"
+        ],
+        "actions": [
+          "plan registration",
+          "register",
+          "list",
+          "update",
+          "refresh",
+          "sync holdings",
+          "remove"
+        ],
+        "surfaces": [
+          "cli",
+          "api",
+          "python"
+        ],
+        "availability": "available"
+      },
+      {
+        "key": "holdings",
+        "name": "Holdings",
+        "purpose": "Represent asset exposure from brokerage positions or fund composition.",
+        "contents": [
+          "dated account positions",
+          "cash position",
+          "registered asset references"
+        ],
+        "actions": [
+          "capture account snapshot",
+          "list",
+          "inspect immutable snapshot"
+        ],
+        "surfaces": [
+          "cli",
+          "api",
+          "python"
+        ],
+        "availability": "available"
+      }
+    ],
+    "features": [
+      {
+        "id": "accounts",
+        "status": "available"
+      },
+      {
+        "id": "holdings",
+        "status": "available"
+      }
+    ]
+  },
+  "accounts": {
+    "contract": "command-center.resource_discovery@v1",
+    "resource": {
+      "id": "alpaca-accounts",
+      "label": "Alpaca Accounts",
+      "item_label": "account",
+      "identity": {
+        "fields": [
+          "uid"
+        ]
+      }
+    },
+    "list": {
+      "controls": {
+        "search": {
+          "placeholder": "Search alpaca accounts",
+          "fields": [
+            "account_name",
+            "unique_identifier"
+          ]
+        },
+        "filters": [
+          {
+            "key": "account_is_active",
+            "label": "Account Is Active",
+            "type": "boolean"
+          },
+          {
+            "key": "is_paper",
+            "label": "Is Paper",
+            "type": "boolean"
+          },
+          {
+            "key": "owner_gateway_uid",
+            "label": "Owner Gateway Uid",
+            "type": "text"
+          },
+          {
+            "key": "owner_user_uid",
+            "label": "Owner User Uid",
+            "type": "text"
+          }
+        ],
+        "ordering": [
+          "account_name",
+          "unique_identifier"
+        ]
+      },
+      "columns": [
+        {
+          "id": "account-name",
+          "header": "Account",
+          "value_path": "account_name",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": false,
+          "sortable_key": "account_name"
+        },
+        {
+          "id": "unique-identifier",
+          "header": "Identifier",
+          "value_path": "unique_identifier",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "is-paper",
+          "header": "Paper",
+          "value_path": "is_paper",
+          "data_type": "boolean",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "account-is-active",
+          "header": "Active",
+          "value_path": "account_is_active",
+          "data_type": "boolean",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "credentials-stored",
+          "header": "Keys",
+          "value_path": "credentials_stored",
+          "data_type": "boolean",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "snapshot-time",
+          "header": "Last Refresh",
+          "value_path": "snapshot_time",
+          "data_type": "datetime",
+          "default_visible": true,
+          "hideable": true
+        }
+      ]
+    },
+    "bulk_actions": [
+      {
+        "id": "capture-holdings",
+        "label": "Capture holdings",
+        "endpoint": "/v1/accounts/actions/capture-holdings",
+        "method": "POST",
+        "selection_modes": [
+          "explicit"
+        ],
+        "options": [],
+        "preflight_endpoint": "/v1/accounts/actions/capture-holdings/preflight"
+      },
+      {
+        "id": "remove-keys",
+        "label": "Remove keys",
+        "endpoint": "/v1/accounts/actions/remove-keys",
+        "method": "POST",
+        "selection_modes": [
+          "explicit"
+        ],
+        "options": [],
+        "tone": "danger",
+        "preflight_endpoint": "/v1/accounts/actions/remove-keys/preflight"
+      }
+    ]
+  },
+  "latest": {
+    "contract": "command-center.resource_discovery@v1",
+    "resource": {
+      "id": "alpaca-account-latest-holdings",
+      "label": "Latest holdings",
+      "item_label": "holding",
+      "identity": {
+        "fields": [
+          "time_index",
+          "account_uid",
+          "asset_identifier"
+        ]
+      }
+    },
+    "list": {
+      "controls": {
+        "search": null,
+        "filters": [
+          {
+            "key": "asset_identifier",
+            "label": "Asset Identifier",
+            "type": "text"
+          }
+        ],
+        "ordering": [
+          "time_index",
+          "asset_identifier"
+        ]
+      },
+      "columns": [
+        {
+          "id": "time-index",
+          "header": "Time",
+          "value_path": "time_index",
+          "data_type": "datetime",
+          "default_visible": true,
+          "hideable": false,
+          "sortable_key": "time_index"
+        },
+        {
+          "id": "asset-identifier",
+          "header": "Asset",
+          "value_path": "asset_identifier",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": true,
+          "sortable_key": "asset_identifier"
+        },
+        {
+          "id": "quantity",
+          "header": "Quantity",
+          "value_path": "quantity",
+          "data_type": "number",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "direction",
+          "header": "Direction",
+          "value_path": "direction",
+          "data_type": "number",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "holdings-set-uid",
+          "header": "Snapshot UID",
+          "value_path": "holdings_set_uid",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": true
+        }
+      ]
+    },
+    "bulk_actions": []
+  },
+  "history": {
+    "contract": "command-center.resource_discovery@v1",
+    "resource": {
+      "id": "alpaca-account-holdings",
+      "label": "Account Holdings",
+      "item_label": "holding",
+      "identity": {
+        "fields": [
+          "time_index",
+          "account_uid",
+          "asset_identifier"
+        ]
+      }
+    },
+    "list": {
+      "controls": {
+        "search": null,
+        "filters": [
+          {
+            "key": "asset_identifier",
+            "label": "Asset Identifier",
+            "type": "text"
+          }
+        ],
+        "ordering": [
+          "time_index",
+          "asset_identifier"
+        ]
+      },
+      "columns": [
+        {
+          "id": "time-index",
+          "header": "Time",
+          "value_path": "time_index",
+          "data_type": "datetime",
+          "default_visible": true,
+          "hideable": false,
+          "sortable_key": "time_index"
+        },
+        {
+          "id": "asset-identifier",
+          "header": "Asset",
+          "value_path": "asset_identifier",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": true,
+          "sortable_key": "asset_identifier"
+        },
+        {
+          "id": "quantity",
+          "header": "Quantity",
+          "value_path": "quantity",
+          "data_type": "number",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "direction",
+          "header": "Direction",
+          "value_path": "direction",
+          "data_type": "number",
+          "default_visible": true,
+          "hideable": true
+        },
+        {
+          "id": "holdings-set-uid",
+          "header": "Snapshot UID",
+          "value_path": "holdings_set_uid",
+          "data_type": "text",
+          "default_visible": true,
+          "hideable": true
+        }
+      ]
+    },
+    "bulk_actions": []
+  }
+}

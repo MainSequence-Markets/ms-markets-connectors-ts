@@ -1,0 +1,169 @@
+// Compare a provider's actual FastAPI document to the shared surface. Never contact a release.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const read = (path) => JSON.parse(readFileSync(path, "utf8"));
+const contract = read(new URL("../schemas/connector-v1.json", import.meta.url));
+function resolve(doc, shape) {
+  if (!shape?.$ref) return shape;
+  const prefix = "#/components/schemas/";
+  assert(
+    shape.$ref.startsWith(prefix),
+    "Expected an internal schema reference",
+  );
+  const model = doc.components.schemas[shape.$ref.slice(prefix.length)];
+  assert(model, "Missing schema " + shape.$ref);
+  return model;
+}
+function jsonBody(content) {
+  return content?.content?.["application/json"]?.schema;
+}
+function success(operation) {
+  return jsonBody(
+    operation.responses["200"] ??
+      operation.responses["201"] ??
+      operation.responses["202"],
+  );
+}
+function project(doc, ref, depth = 0) {
+  const shape = resolve(doc, ref);
+  if (!shape || depth > 12) return null;
+  const result = {};
+  for (const key of [
+    "type",
+    "format",
+    "const",
+    "pattern",
+    "minimum",
+    "minItems",
+  ])
+    if (shape[key] !== undefined) result[key] = shape[key];
+  for (const key of ["enum", "required"])
+    if (shape[key]) result[key] = [...shape[key]].sort();
+  if (shape.anyOf)
+    result.anyOf = shape.anyOf.map((s) => project(doc, s, depth + 1));
+  if (shape.items) result.items = project(doc, shape.items, depth + 1);
+  if (shape.properties)
+    result.properties = Object.fromEntries(
+      Object.entries(shape.properties).map(([k, v]) => [
+        k,
+        project(doc, v, depth + 1),
+      ]),
+    );
+  return result;
+}
+const profiles = {
+  alpaca: [
+    "configuration",
+    "capabilities",
+    "accounts",
+    "discovery",
+    "detail",
+    "preflight",
+    "register",
+    "latest",
+    "history",
+    "latestDiscovery",
+    "historyDiscovery",
+    "sync",
+    "operation",
+  ],
+  reader: ["capabilities", "sync", "operation", "recover"],
+};
+export function checkProvider(doc, profile) {
+  const names = profiles[profile];
+  assert(names, "Choose alpaca or reader");
+  const observed = {};
+  for (const [path, route] of Object.entries(contract.paths)) {
+    for (const [method, shared] of Object.entries(route)) {
+      const id = shared.operationId;
+      if (!names.includes(id)) continue;
+      const provider = doc.paths[path]?.[method];
+      assert(provider, "Missing " + method + " " + path);
+      for (const p of shared.parameters) {
+        assert(
+          provider.parameters?.some((q) => q.name === p.name && q.in === p.in),
+          id + " missing " + p.name,
+        );
+      }
+      const model = resolve(doc, success(provider));
+      assert(model, id + " missing success response");
+      observed[id] = provider;
+      if (["sync", "operation", "recover"].includes(id)) {
+        assert(!provider.requestBody, id + " must be bodyless");
+        for (const [code, response] of Object.entries(provider.responses)) {
+          if (code.startsWith("2"))
+            assert.deepEqual(
+              project(doc, jsonBody(response)),
+              project(contract, success(shared)),
+              id + " " + code + " operation schema differs",
+            );
+        }
+      } else if (["detail", "register"].includes(id)) {
+        assert.deepEqual(
+          project(doc, model),
+          project(contract, contract.components.schemas.AccountResponse),
+          id + " account shape differs",
+        );
+      } else if (id === "configuration") {
+        for (const field of Object.keys(
+          contract.components.schemas.ConnectorConfiguration.properties,
+        )) {
+          assert.deepEqual(
+            project(doc, model.properties?.[field]),
+            project(
+              contract,
+              contract.components.schemas.ConnectorConfiguration.properties[
+                field
+              ],
+            ),
+          );
+        }
+      } else if (id === "capabilities") {
+        assert.deepEqual(
+          project(doc, model.properties?.capabilities),
+          project(
+            contract,
+            contract.components.schemas.ExplorerCatalog.properties.capabilities,
+          ),
+        );
+      } else if (["accounts", "latest", "history"].includes(id)) {
+        assert.equal(model.properties?.items?.type, "array");
+        assert.deepEqual(
+          project(doc, model.properties.pageInfo),
+          project(contract, contract.components.schemas.ResourcePageInfo),
+        );
+      } else if (id.endsWith("iscovery")) {
+        for (const field of ["resource", "list", "bulk_actions"])
+          assert(model.properties?.[field], id + " missing " + field);
+      }
+    }
+  }
+  assert.equal(Object.keys(observed).length, names.length);
+  if (profile === "alpaca") {
+    const input = resolve(doc, jsonBody(observed.register.requestBody));
+    assert(
+      input?.properties?.credentials &&
+        input.properties.environment &&
+        input.properties.account_name,
+      "Missing Alpaca registration fields",
+    );
+    assert.deepEqual(
+      input,
+      resolve(doc, jsonBody(observed.preflight.requestBody)),
+      "Registration and review must accept the same body",
+    );
+  }
+  return names.length;
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const [, , profile, path] = process.argv;
+  console.log(
+    profile,
+    checkProvider(read(path), profile),
+    "operations checked",
+  );
+}

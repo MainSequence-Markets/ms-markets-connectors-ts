@@ -1,0 +1,2427 @@
+{
+  "components": {
+    "schemas": {
+      "AccountCapabilities": {
+        "additionalProperties": false,
+        "description": "Exact switches. Servers must also authorize each request.",
+        "properties": {
+          "detail": {
+            "default": false,
+            "title": "Detail",
+            "type": "boolean"
+          },
+          "history": {
+            "default": false,
+            "title": "History",
+            "type": "boolean"
+          },
+          "latest": {
+            "default": false,
+            "title": "Latest",
+            "type": "boolean"
+          },
+          "list": {
+            "default": false,
+            "title": "List",
+            "type": "boolean"
+          },
+          "recover": {
+            "default": false,
+            "title": "Recover",
+            "type": "boolean"
+          },
+          "register": {
+            "default": false,
+            "title": "Register",
+            "type": "boolean"
+          },
+          "sync": {
+            "default": false,
+            "title": "Sync",
+            "type": "boolean"
+          }
+        },
+        "title": "AccountCapabilities",
+        "type": "object"
+      },
+      "AccountHolding": {
+        "properties": {
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "asset_identifier": {
+            "title": "Asset Identifier",
+            "type": "string"
+          },
+          "asset_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asset Uid"
+          },
+          "direction": {
+            "enum": [
+              -1,
+              1
+            ],
+            "title": "Direction",
+            "type": "integer"
+          },
+          "extra_details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extra Details"
+          },
+          "holdings_set_uid": {
+            "title": "Holdings Set Uid",
+            "type": "string"
+          },
+          "is_trade_snapshot": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Is Trade Snapshot"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "target_trade_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Trade Time"
+          },
+          "time_index": {
+            "format": "date-time",
+            "title": "Time Index",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time_index",
+          "account_uid",
+          "asset_identifier",
+          "holdings_set_uid",
+          "quantity",
+          "direction"
+        ],
+        "title": "AccountHolding",
+        "type": "object"
+      },
+      "AccountOwnerResponse": {
+        "additionalProperties": false,
+        "description": "Who an account belongs to (ADR 0019): ``(uid, uid)`` for a Main Sequence user, or the\ngateway application's workload User UID and its opaque person id for an external person.",
+        "properties": {
+          "gateway_uid": {
+            "title": "Gateway Uid",
+            "type": "string"
+          },
+          "user_uid": {
+            "title": "User Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gateway_uid",
+          "user_uid"
+        ],
+        "title": "AccountOwnerResponse",
+        "type": "object"
+      },
+      "AccountPage": {
+        "additionalProperties": false,
+        "properties": {
+          "bulkActions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkActionDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bulkactions"
+          },
+          "controls": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceListControls"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AccountResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/AddressAccountResponse"
+                }
+              ]
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/ResourcePageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ],
+        "title": "AccountPage",
+        "type": "object"
+      },
+      "AccountRecord": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AccountResponse"
+          },
+          {
+            "$ref": "#/components/schemas/AddressAccountResponse"
+          }
+        ],
+        "description": "One public record, with provider-specific authentication metadata.",
+        "title": "AccountRecord"
+      },
+      "AccountResponse": {
+        "description": "Existing broker contract. Legacy producers may omit the managed-key defaults.",
+        "properties": {
+          "account_is_active": {
+            "title": "Account Is Active",
+            "type": "boolean"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "buying_power": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Buying Power"
+          },
+          "cash": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cash"
+          },
+          "credential_source": {
+            "default": "managed",
+            "enum": [
+              "managed",
+              "imported"
+            ],
+            "title": "Credential Source",
+            "type": "string"
+          },
+          "credentials_removed": {
+            "default": false,
+            "title": "Credentials Removed",
+            "type": "boolean"
+          },
+          "credentials_stored": {
+            "default": true,
+            "title": "Credentials Stored",
+            "type": "boolean"
+          },
+          "credentials_updated_at": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Credentials Updated At"
+          },
+          "credentials_updated_by_user_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Credentials Updated By User Uid"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Currency"
+          },
+          "equity": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Equity"
+          },
+          "is_paper": {
+            "title": "Is Paper",
+            "type": "boolean"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountOwnerResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "snapshot_time": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Time"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "unique_identifier": {
+            "title": "Unique Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "account_uid",
+          "unique_identifier",
+          "account_name",
+          "is_paper",
+          "account_is_active"
+        ],
+        "title": "AccountResponse",
+        "type": "object"
+      },
+      "AccountSyncAllocationDeferred": {
+        "description": "Why a sync that published the holdings allocated nothing yet. It is not an error.",
+        "properties": {
+          "code": {
+            "description": "The reason. `portfolio_rebalance_pending`: portfolios of the account target wait for their first rebalance.",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "The reason in words, for a person.",
+            "pattern": ".*\\S.*",
+            "title": "Message",
+            "type": "string"
+          },
+          "portfolios": {
+            "description": "The portfolios the allocation waits for.",
+            "items": {
+              "$ref": "#/components/schemas/AccountSyncPendingRebalance"
+            },
+            "title": "Portfolios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "AccountSyncAllocationDeferred",
+        "type": "object"
+      },
+      "AccountSyncOperation": {
+        "additionalProperties": false,
+        "description": "``ObservableOperation`` answered by ``POST /v1/accounts/{account_uid}/actions/sync``.",
+        "properties": {
+          "action": {
+            "const": "account_sync",
+            "default": "account_sync",
+            "title": "Action",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Step"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "operation_uid": {
+            "pattern": "^[0-9a-f-]{36}$",
+            "title": "Operation Uid",
+            "type": "string"
+          },
+          "poll_after_ms": {
+            "default": 500,
+            "minimum": 0,
+            "title": "Poll After Ms",
+            "type": "integer"
+          },
+          "request": {
+            "$ref": "#/components/schemas/AccountSyncRequest"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountSyncResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/OperationStep"
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_uid",
+          "status",
+          "current_step",
+          "steps",
+          "request",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AccountSyncOperation",
+        "type": "object"
+      },
+      "AccountSyncPendingRebalance": {
+        "description": "A portfolio of the account target that waits for its first rebalance.",
+        "properties": {
+          "first_rebalance_at": {
+            "description": "When its first rebalance is due, in UTC. It can be before the sync, when no portfolio run has recorded it yet.",
+            "format": "date-time",
+            "title": "First Rebalance At",
+            "type": "string"
+          },
+          "portfolio_uid": {
+            "description": "ms-markets `Portfolio.uid` of the portfolio the account target names.",
+            "pattern": "^[0-9a-f-]{36}$",
+            "title": "Portfolio Uid",
+            "type": "string"
+          },
+          "recorded": {
+            "default": false,
+            "description": "Whether a portfolio run has recorded that first rebalance.",
+            "title": "Recorded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "portfolio_uid",
+          "first_rebalance_at"
+        ],
+        "title": "AccountSyncPendingRebalance",
+        "type": "object"
+      },
+      "AccountSyncRequest": {
+        "additionalProperties": false,
+        "description": "The account one sync operation captures; the endpoint itself takes no body.",
+        "properties": {
+          "account_uid": {
+            "description": "ms-markets `Account.uid` of the synced account.",
+            "pattern": "^[0-9a-f-]{36}$",
+            "title": "Account Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_uid"
+        ],
+        "title": "AccountSyncRequest",
+        "type": "object"
+      },
+      "AccountSyncResult": {
+        "description": "What a succeeded account sync published, and what it allocated to the account's funds.\n\nFields this release does not know are ignored, so a connector on a newer release does\nnot break its callers.",
+        "properties": {
+          "account_uid": {
+            "description": "ms-markets `Account.uid` of the synced account.",
+            "pattern": "^[0-9a-f-]{36}$",
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "allocation_applied": {
+            "default": false,
+            "description": "True when this sync wrote the allocation. False when the same allocation was already written, or nothing was allocated.",
+            "title": "Allocation Applied",
+            "type": "boolean"
+          },
+          "allocation_deferred": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountSyncAllocationDeferred"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Why nothing was allocated yet, or `null` when no allocation is waiting."
+          },
+          "extra": {
+            "additionalProperties": true,
+            "description": "Anything one venue adds, such as `unresolved_symbols`. Callers never depend on it.",
+            "title": "Extra",
+            "type": "object"
+          },
+          "holdings_rows": {
+            "description": "How many holding rows the snapshot has.",
+            "minimum": 0,
+            "title": "Holdings Rows",
+            "type": "integer"
+          },
+          "holdings_set_uid": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `AccountHoldingsSet` the sync published, or `null` when it published none.",
+            "title": "Holdings Set Uid"
+          },
+          "lines": {
+            "description": "The snapshot's allocation, per owner and asset: the target, what was assigned and `delta = target - assigned`.",
+            "items": {
+              "$ref": "#/components/schemas/AccountVirtualFundAllocationLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "position_set_uid": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The `PositionSet` the snapshot was allocated against: the account target in force. `null` when the sync allocated against none.",
+            "title": "Position Set Uid"
+          },
+          "time_index": {
+            "description": "The holdings snapshot's time, in UTC.",
+            "format": "date-time",
+            "title": "Time Index",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_uid",
+          "holdings_set_uid",
+          "time_index",
+          "holdings_rows"
+        ],
+        "title": "AccountSyncResult",
+        "type": "object"
+      },
+      "AccountVirtualFundAllocationLine": {
+        "description": "What one owner should hold of one asset, what it gets, and the difference, in units.\n\n``delta = target - assigned``. Positive: units are missing. Negative: there are more\nunits than the target asks for.",
+        "properties": {
+          "asset_identifier": {
+            "title": "Asset Identifier",
+            "type": "string"
+          },
+          "asset_uid": {
+            "title": "Asset Uid",
+            "type": "string"
+          },
+          "assigned": {
+            "title": "Assigned",
+            "type": "number"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "owner": {
+            "enum": [
+              "fund",
+              "direct"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "target_portfolio_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Portfolio Uid"
+          },
+          "virtual_fund_unique_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Virtual Fund Unique Identifier"
+          }
+        },
+        "required": [
+          "owner",
+          "asset_uid",
+          "asset_identifier",
+          "target",
+          "assigned",
+          "delta"
+        ],
+        "title": "AccountVirtualFundAllocationLine",
+        "type": "object"
+      },
+      "AddressAccountResponse": {
+        "description": "Public-address reader. Require an explicit discriminator on the wire.",
+        "properties": {
+          "account_is_active": {
+            "title": "Account Is Active",
+            "type": "boolean"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "account_uid": {
+            "title": "Account Uid",
+            "type": "string"
+          },
+          "buying_power": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Buying Power"
+          },
+          "cash": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cash"
+          },
+          "credential_source": {
+            "const": "none",
+            "title": "Credential Source",
+            "type": "string"
+          },
+          "credentials_removed": {
+            "const": false,
+            "default": false,
+            "title": "Credentials Removed",
+            "type": "boolean"
+          },
+          "credentials_stored": {
+            "const": false,
+            "default": false,
+            "title": "Credentials Stored",
+            "type": "boolean"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Currency"
+          },
+          "equity": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Equity"
+          },
+          "is_paper": {
+            "title": "Is Paper",
+            "type": "boolean"
+          },
+          "network": {
+            "minLength": 1,
+            "title": "Network",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountOwnerResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "snapshot_time": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Time"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "unique_identifier": {
+            "title": "Unique Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "account_uid",
+          "unique_identifier",
+          "account_name",
+          "is_paper",
+          "account_is_active",
+          "credential_source",
+          "network"
+        ],
+        "title": "AddressAccountResponse",
+        "type": "object"
+      },
+      "AddressRegistration": {
+        "additionalProperties": false,
+        "description": "Example request for a public EVM address. Enrollment policy is server-owned.",
+        "properties": {
+          "account_name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Account Name",
+            "type": "string"
+          },
+          "address": {
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "title": "Address",
+            "type": "string"
+          },
+          "network": {
+            "enum": [
+              "testnet",
+              "mainnet"
+            ],
+            "title": "Network",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_name",
+          "network",
+          "address"
+        ],
+        "title": "AddressRegistration",
+        "type": "object"
+      },
+      "BulkActionConfirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "button_label": {
+            "title": "Button Label",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warning": {
+            "title": "Warning",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "word",
+          "button_label",
+          "warning"
+        ],
+        "title": "BulkActionConfirmation",
+        "type": "object"
+      },
+      "BulkActionDefinition": {
+        "additionalProperties": false,
+        "description": "One action a resource list offers on a selection.",
+        "properties": {
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkActionConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "endpoint": {
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "title": "Method",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/BulkActionOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "preflight_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preflight Endpoint"
+          },
+          "selection_modes": {
+            "items": {
+              "enum": [
+                "explicit",
+                "all_matching"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Selection Modes",
+            "type": "array"
+          },
+          "tone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "default",
+                  "primary",
+                  "warning",
+                  "danger"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tone"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "endpoint",
+          "method",
+          "selection_modes",
+          "options"
+        ],
+        "title": "BulkActionDefinition",
+        "type": "object"
+      },
+      "BulkActionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "type": {
+            "const": "boolean",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "default",
+          "label",
+          "description"
+        ],
+        "title": "BulkActionOption",
+        "type": "object"
+      },
+      "CapabilityFeature": {
+        "description": "One capability as a feature flag: ``id`` is the capability key.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CapabilityFeature",
+        "type": "object"
+      },
+      "CapabilitySummary": {
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "partial"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "contents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contents",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "surfaces": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Surfaces",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "purpose",
+          "contents",
+          "actions",
+          "surfaces",
+          "availability"
+        ],
+        "title": "CapabilitySummary",
+        "type": "object"
+      },
+      "ConnectorConfiguration": {
+        "description": "Optional server-supplied project metadata. Callers never choose the acting user.",
+        "properties": {
+          "agent_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Agent Uid"
+          },
+          "organization_environment_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Organization Environment Name"
+          },
+          "organization_environment_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Organization Environment Uid"
+          },
+          "request_user_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request User Uid"
+          }
+        },
+        "title": "ConnectorConfiguration",
+        "type": "object"
+      },
+      "ExplorerCatalog": {
+        "description": "Omission preserves older catalogs. An explicit empty object disables everything.",
+        "properties": {
+          "accounts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountCapabilities"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilitySummary"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "features": {
+            "description": "The same catalog as feature flags, for callers that probe one capability.",
+            "items": {
+              "$ref": "#/components/schemas/CapabilityFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          }
+        },
+        "required": [
+          "capabilities"
+        ],
+        "title": "ExplorerCatalog",
+        "type": "object"
+      },
+      "HoldingsPage": {
+        "additionalProperties": false,
+        "properties": {
+          "bulkActions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkActionDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bulkactions"
+          },
+          "controls": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceListControls"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountHolding"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/ResourcePageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ],
+        "title": "HoldingsPage",
+        "type": "object"
+      },
+      "OperationError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "OperationError",
+        "type": "object"
+      },
+      "OperationStep": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Completed At"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Started At"
+          },
+          "status": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "running",
+              "succeeded",
+              "failed",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "OperationStep",
+        "type": "object"
+      },
+      "RegistrationReview": {
+        "description": "Public preflight summary. Credentials are only in the provider's request.",
+        "properties": {
+          "account_unique_identifier": {
+            "title": "Account Unique Identifier",
+            "type": "string"
+          },
+          "allowed": {
+            "default": true,
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cash"
+          },
+          "cash_asset_identifiers_to_ensure": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cash Asset Identifiers To Ensure",
+            "type": "array"
+          },
+          "equity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Equity"
+          },
+          "is_paper": {
+            "title": "Is Paper",
+            "type": "boolean"
+          },
+          "unresolved_symbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unresolved Symbols",
+            "type": "array"
+          },
+          "would_write_holdings": {
+            "minimum": 0,
+            "title": "Would Write Holdings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account_unique_identifier",
+          "is_paper",
+          "would_write_holdings",
+          "unresolved_symbols"
+        ],
+        "title": "RegistrationReview",
+        "type": "object"
+      },
+      "ResourceBooleanFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "type": {
+            "const": "boolean",
+            "default": "boolean",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ResourceBooleanFilter",
+        "type": "object"
+      },
+      "ResourceColumn": {
+        "additionalProperties": false,
+        "description": "One column. Without ``value_path`` the frontend renders it with its own column of that id.",
+        "properties": {
+          "align": {
+            "anyOf": [
+              {
+                "enum": [
+                  "start",
+                  "center",
+                  "end"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Align"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "text",
+                  "number",
+                  "boolean",
+                  "date",
+                  "datetime",
+                  "badge",
+                  "list",
+                  "json"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Type"
+          },
+          "default_visible": {
+            "default": true,
+            "title": "Default Visible",
+            "type": "boolean"
+          },
+          "extensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extensions"
+          },
+          "filter_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filter Key"
+          },
+          "header": {
+            "title": "Header",
+            "type": "string"
+          },
+          "hideable": {
+            "default": true,
+            "title": "Hideable",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "importance": {
+            "anyOf": [
+              {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "tertiary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Importance"
+          },
+          "sortable_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sortable Key"
+          },
+          "value_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Value Path"
+          }
+        },
+        "required": [
+          "id",
+          "header"
+        ],
+        "title": "ResourceColumn",
+        "type": "object"
+      },
+      "ResourceDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "extensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extensions"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/ResourceIdentity"
+          },
+          "item_label": {
+            "title": "Item Label",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "item_label",
+          "identity"
+        ],
+        "title": "ResourceDescriptor",
+        "type": "object"
+      },
+      "ResourceDiscoveryResponse": {
+        "additionalProperties": false,
+        "description": "API schema name for the shared resource discovery contract.",
+        "properties": {
+          "bulk_actions": {
+            "items": {
+              "$ref": "#/components/schemas/BulkActionDefinition"
+            },
+            "title": "Bulk Actions",
+            "type": "array"
+          },
+          "contract": {
+            "const": "command-center.resource_discovery@v1",
+            "default": "command-center.resource_discovery@v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "extensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extensions"
+          },
+          "list": {
+            "$ref": "#/components/schemas/ResourceListDiscovery"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/ResourceDescriptor"
+          }
+        },
+        "required": [
+          "resource",
+          "list",
+          "bulk_actions"
+        ],
+        "title": "ResourceDiscoveryResponse",
+        "type": "object"
+      },
+      "ResourceFilterOption": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ResourceFilterOption",
+        "type": "object"
+      },
+      "ResourceIdentity": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "ResourceIdentity",
+        "type": "object"
+      },
+      "ResourceListControls": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "boolean": "#/components/schemas/ResourceBooleanFilter",
+                  "select": "#/components/schemas/ResourceSelectFilter",
+                  "text": "#/components/schemas/ResourceTextFilter"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ResourceTextFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ResourceBooleanFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ResourceSelectFilter"
+                }
+              ]
+            },
+            "title": "Filters",
+            "type": "array"
+          },
+          "ordering": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ordering",
+            "type": "array"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceSearchControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "search",
+          "filters",
+          "ordering"
+        ],
+        "title": "ResourceListControls",
+        "type": "object"
+      },
+      "ResourceListDiscovery": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceColumn"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "controls": {
+            "$ref": "#/components/schemas/ResourceListControls"
+          }
+        },
+        "required": [
+          "controls",
+          "columns"
+        ],
+        "title": "ResourceListDiscovery",
+        "type": "object"
+      },
+      "ResourcePageInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "hasNextPage": {
+            "title": "Hasnextpage",
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "title": "Haspreviouspage",
+            "type": "boolean"
+          },
+          "pageIndex": {
+            "minimum": 0,
+            "title": "Pageindex",
+            "type": "integer"
+          },
+          "pageSize": {
+            "minimum": 1,
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "totalItems": {
+            "minimum": 0,
+            "title": "Totalitems",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pageIndex",
+          "pageSize",
+          "totalItems",
+          "hasNextPage",
+          "hasPreviousPage"
+        ],
+        "title": "ResourcePageInfo",
+        "type": "object"
+      },
+      "ResourceSearchControl": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "placeholder": {
+            "title": "Placeholder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "placeholder",
+          "fields"
+        ],
+        "title": "ResourceSearchControl",
+        "type": "object"
+      },
+      "ResourceSelectFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceFilterOption"
+            },
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          },
+          "type": {
+            "const": "select",
+            "default": "select",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "options"
+        ],
+        "title": "ResourceSelectFilter",
+        "type": "object"
+      },
+      "ResourceTextFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "type": {
+            "const": "text",
+            "default": "text",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ResourceTextFilter",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Markets connector accounts",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/accounts": {
+      "get": {
+        "operationId": "accounts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_paper",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPage"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      },
+      "post": {
+        "operationId": "register",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "description": "Provider-defined registration fields. Never include an owner.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRecord"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/discovery": {
+      "get": {
+        "operationId": "discovery",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceDiscoveryResponse"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/registration/preflight": {
+      "post": {
+        "operationId": "preflight",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "description": "Provider-defined registration fields. Never include an owner.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationReview"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}": {
+      "get": {
+        "operationId": "detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRecord"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/actions/sync": {
+      "post": {
+        "operationId": "sync",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSyncOperation"
+                }
+              }
+            },
+            "description": "Account connector response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSyncOperation"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/holdings": {
+      "get": {
+        "operationId": "history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingsPage"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/holdings/discovery": {
+      "get": {
+        "operationId": "historyDiscovery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceDiscoveryResponse"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/holdings/latest": {
+      "get": {
+        "operationId": "latest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingsPage"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_uid}/holdings/latest/discovery": {
+      "get": {
+        "operationId": "latestDiscovery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceDiscoveryResponse"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/operations/{operation_uid}": {
+      "get": {
+        "operationId": "operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSyncOperation"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/operations/{operation_uid}/actions/recover": {
+      "post": {
+        "operationId": "recover",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSyncOperation"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/project-state/capabilities": {
+      "get": {
+        "operationId": "capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplorerCatalog"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    },
+    "/v1/project-state/configuration": {
+      "get": {
+        "operationId": "configuration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorConfiguration"
+                }
+              }
+            },
+            "description": "Account connector response"
+          }
+        }
+      }
+    }
+  }
+}

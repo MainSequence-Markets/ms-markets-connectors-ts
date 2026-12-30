@@ -1,0 +1,6 @@
+src/generated.ts
+schemas/
+dist/
+package-lock.json
+tests/alpaca-discovery.json
+test-results/
