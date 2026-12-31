@@ -88,6 +88,11 @@ try {
     "-e",
     'import {routes} from "@dev-mainsequence/markets-connectors/contracts"; if(routes.sync.method!=="POST")throw Error("Missing route");',
   ]);
+  copyFileSync(
+    "tests/deployment.test.mjs",
+    join(work, "tests/deployment.test.mjs"),
+  );
+  run("node", ["--test", "tests/deployment.test.mjs"]);
   run("node_modules/.bin/vite", ["build"]);
 } finally {
   rmSync(work, { force: true, recursive: true });

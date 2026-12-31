@@ -20,7 +20,7 @@ with the client site's lockfile.
 npm ci --ignore-scripts
 npm pack --pack-destination /path/to/site/vendor
 cd /path/to/site
-npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.3.0.tgz
+npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.3.1.tgz
 ```
 
 Include the SDK theme and styles once, followed by the library CSS.
@@ -205,3 +205,15 @@ enrollment, network support and disabled trading. Use a named delegated wallet
 only. A saved API wallet is distinct from the credentials used for monitoring.
 The panel never stores a private key in browser storage or registration state.
 Removal requires typing REMOVE and leaves public monitoring available.
+
+### Installation-specific configuration
+
+Resolve the API by repository and resource key in the site's workflow. Pass
+the injected release and Command Center origin inputs to
+`connectorEmbedSettings({ release, hostOrigin, hostOrigins })`. A missing
+release or an invalid host returns `null`. Show the unavailable state and
+wait for a verified SDK handshake before using delegated access. An embed
+host and the API's allowed site origin are two different settings.
+
+`npm run test:consumer` runs the relocation tests against the packed artifact.
+Run it before updating a site's lock and packaging the tarball.
