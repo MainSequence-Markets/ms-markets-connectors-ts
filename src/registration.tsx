@@ -23,6 +23,11 @@ export interface RegistrationAdapter<Draft extends object> {
   validate?: (draft: Draft) => string | undefined;
   review?: (summary: RegistrationReview) => ReactNode;
   blocked?: (summary: RegistrationReview) => boolean;
+  matchesAccount?: (
+    draft: Draft,
+    summary: RegistrationReview,
+    row: Account,
+  ) => boolean;
   matchesReview?: (draft: Draft, summary: RegistrationReview) => boolean;
   canConfirm?: (draft: Draft) => boolean;
   environmentLabel?: (paper: boolean) => string;
@@ -118,6 +123,11 @@ export function AccountRegistration<Draft extends object>({
         }
       } else {
         const row = await client.register(reviewed.current!, ctrl.signal);
+        if (
+          adapter.matchesAccount &&
+          (!plan || !adapter.matchesAccount(draft, plan, row))
+        )
+          throw new Error("Inconsistent registration response.");
         if (!ctrl.signal.aborted) {
           resetReview();
           setDraft(adapter.initial());

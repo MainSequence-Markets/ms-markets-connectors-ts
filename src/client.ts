@@ -8,6 +8,7 @@ import type { ResourceListRequest } from "@dev-mainsequence/command-center-sdk/r
 import type {
   Account,
   AccountPatch,
+  ApiWalletEnrollment,
   AccountKeyRequest,
   AccountDeletionReview,
   AccountCapabilities,
@@ -351,6 +352,38 @@ export function createConnectorClient(transport: ApiTransport) {
         signal,
       });
       if (row.account_uid !== uid) throw new Error("Mismatched account.");
+      return row;
+    },
+    async enrollApiWallet(
+      uid: string,
+      input: ApiWalletEnrollment,
+      signal?: AbortSignal,
+    ) {
+      const { network, address, api_wallet_address, api_wallet_private_key } =
+        input;
+      if (
+        !["mainnet", "testnet"].includes(network) ||
+        [address, api_wallet_address].some(
+          (a) => !/^0x[0-9a-f]{40}$/i.test(a) || /^0x0{40}$/i.test(a),
+        ) ||
+        address.toLowerCase() === api_wallet_address.toLowerCase() ||
+        !/^(?:0x)?[0-9a-fA-F]{64}$/.test(api_wallet_private_key)
+      )
+        throw new Error("Invalid API wallet.");
+      const row = await call("enrollApiWallet", valid.AccountRecord, {
+        uid,
+        signal,
+        body: { network, address, api_wallet_address, api_wallet_private_key },
+      });
+      if (
+        row.account_uid !== uid ||
+        row.credential_source !== "none" ||
+        row.network !== network ||
+        row.is_paper !== (network === "testnet") ||
+        row.address !== address.toLowerCase() ||
+        row.api_wallet_address !== api_wallet_address.toLowerCase()
+      )
+        throw new Error("Enrollment unconfirmed.");
       return row;
     },
     async removeKeys(uid: string, confirmation: string, signal?: AbortSignal) {

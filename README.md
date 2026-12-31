@@ -12,14 +12,15 @@ changes behavior by installing the package.
 ## Use from a connector site
 
 Use Node 24 and install the package alongside React 19 and Command Center SDK
-0.5.23 or a compatible version. The GitHub release includes an installable npm
-archive for sites that build without private registry credentials. Commit this
-archive with the lockfile when using the file dependency.
+0.5.23 or a compatible version. For a site without private registry credentials,
+run the following in the TypeScript package checkout and commit the archive
+with the client site's lockfile.
 
 ```sh
-gh release download v0.2.2 --repo MainSequence-Markets/ms-markets-connectors-ts \
-  --pattern dev-mainsequence-markets-connectors-0.2.2.tgz --dir vendor
-npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.2.2.tgz
+npm ci --ignore-scripts
+npm pack --pack-destination /path/to/site/vendor
+cd /path/to/site
+npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.3.0.tgz
 ```
 
 Include the SDK theme and styles once, followed by the library CSS.
@@ -114,10 +115,9 @@ The non-React equivalent is `listAccountOptions(transport, { active, signal })`.
 and optional sync progress and error dialogs. Managed options supply provider
 copy, Agent names, credential guidance and deletion receipts.
 
-Hyperliquid uses `ConnectorApplication` with an address adapter and a single
-mainnet environment. Its `disabled` list keeps bulk account mutations off. Credential
-entry and key requests are exclusive to the managed workspace.
- Use a separate authenticated
+Hyperliquid uses `ConnectorApplication` with `addressRegistration` for mainnet
+and testnet. Its optional API wallet panel is independent of broker key requests.
+Use a separate authenticated
 transport for each release. Disable automatic write retries at the bridge.
 `requestWithStartupRetry` retries only an explicitly retryable GET returning
 503 with `dependency_starting`. It honors cancellation and a bounded Retry-After.
@@ -190,3 +190,18 @@ The browser tests bind a local Vite fixture and intercept all connector routes.
 Use synthetic values only. The consumer check installs the npm tarball into a
 temporary directory, checks its public types and builds the example with Vite.
 No provider checkout or service is required for the default checks.
+
+
+### Public address accounts
+
+Use `addressRegistration({ networks: ["mainnet", "testnet"] })` as the
+registration adapter. The review and confirmation must agree on address,
+network, paper status and identifier. The adapter sends only the account name,
+public address and network. Calls to the Info endpoint are the provider's job.
+
+Set `accounts.apiWallet` to true only for providers supporting separate delegated
+credentials. The panel checks the authenticated configuration for public reads,
+enrollment, network support and disabled trading. Use a named delegated wallet
+only. A saved API wallet is distinct from the credentials used for monitoring.
+The panel never stores a private key in browser storage or registration state.
+Removal requires typing REMOVE and leaves public monitoring available.

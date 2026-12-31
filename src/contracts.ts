@@ -10,6 +10,8 @@ export type AccountSyncOperation = S["AccountSyncOperation"];
 export type ConnectorConfiguration = S["ConnectorConfiguration"];
 export type Catalog = S["ExplorerCatalog"];
 export type RegistrationReview = S["RegistrationReview"];
+export type ApiWalletEnrollment = S["ApiWalletEnrollment"];
+export type AccountAccess = S["AccountAccess"];
 export type AddressRegistration = S["AddressRegistration"];
 export type AccountCapabilities = S["AccountCapabilities"] &
   Required<

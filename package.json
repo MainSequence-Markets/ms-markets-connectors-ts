@@ -1,6 +1,6 @@
 {
   "name": "@dev-mainsequence/markets-connectors",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Command Center account workflows and generated Markets connector contracts",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -51,12 +51,12 @@
     "@types/react-dom": "19.2.5",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "esbuild": "0.27.3",
+    "esbuild": "0.28.2",
     "openapi-typescript": "7.10.1",
     "prettier": "3.6.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "typescript": "5.9.3",
-    "vite": "8.2.2"
+    "vite": "8.4.6"
   }
 }

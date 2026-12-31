@@ -27,6 +27,8 @@ import {
 } from "./registration.js";
 import { AccountSync, type AccountSyncProps } from "./sync.js";
 
+import { ApiWalletPanel } from "./wallet.js";
+
 export interface AccountPresentation {
   environment?: (row: Account) => string;
   /** Set to false on a single-network reader. */
@@ -51,6 +53,8 @@ interface Common {
   /** Sites without Command Center discovery endpoints can use the built-in columns. */
   discovery?: boolean;
   details?: (account: Account) => ReactNode;
+  /** Opt in only on public readers with separate API wallet enrollment. */
+  apiWallet?: boolean;
   canRecover?: (op: AccountSyncOperation) => boolean;
 }
 export interface AccountExplorerProps<Draft extends object> extends Common {
@@ -292,6 +296,7 @@ function DetailSession({
   onBack,
   discovery,
   details,
+  apiWallet,
   canRecover,
   presentation,
 }: AccountDetailProps) {
@@ -395,6 +400,13 @@ function DetailSession({
       <div className="msc-accounts">
         {failure && <p role="alert">Account details could not be refreshed.</p>}
         {details?.(row)}
+        {apiWallet && !failure && row.credential_source === "none" && (
+          <ApiWalletPanel
+            account={row}
+            client={client}
+            onChanged={() => setRevision((n) => n + 1)}
+          />
+        )}
         {features.sync && (
           <AccountSync
             feedback={presentation?.syncFeedback}
