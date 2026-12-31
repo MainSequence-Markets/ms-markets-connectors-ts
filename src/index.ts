@@ -1,5 +1,6 @@
 export * from "./contracts.js";
 export * from "./client.js";
+export * from "./accountLookup.js";
 export * from "./application.js";
 export * from "./explorer.js";
 export * from "./registration.js";

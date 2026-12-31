@@ -11,13 +11,15 @@ changes behavior by installing the package.
 
 ## Use from a connector site
 
-Use Node 24. Until a registry release is available, run `npm ci --ignore-scripts`
-and `npm pack` in this checkout, then install the resulting tarball into the
-consuming site alongside the peer dependencies. Match its React and Command
-Center SDK versions. The reference build uses SDK 0.5.23.
+Use Node 24 and install the package alongside React 19 and Command Center SDK
+0.5.23 or a compatible version. The GitHub release includes an installable npm
+archive for sites that build without private registry credentials. Commit this
+archive with the lockfile when using the file dependency.
 
 ```sh
-npm install /path/to/dev-mainsequence-markets-connectors-0.2.1.tgz
+gh release download v0.2.2 --repo MainSequence-Markets/ms-markets-connectors-ts \
+  --pattern dev-mainsequence-markets-connectors-0.2.2.tgz --dir vendor
+npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.2.2.tgz
 ```
 
 Include the SDK theme and styles once, followed by the library CSS.
@@ -98,9 +100,16 @@ is probed to discover capabilities. The client also provides an opt-in
 ### Managed accounts
 
 Alpaca and Binance use `AccountWorkspace` under their existing navigation.
-Both share `managedBrokerCapabilities` for pre-switch releases. Use this adapter
-only on brokers that implement the same managed-key API. `initialAccount`
-preserves links from another page within the same authenticated session.
+Read the account switches from each release. Reserve `managedBrokerCapabilities`
+for older providers that do not send switches. `initialAccount` preserves links
+from another page within the same authenticated session.
+
+Use `useAccountLookup(transport, { active: true, enabled: isOpen })` for an
+active account picker. Omit `active` to include inactive accounts. It reads
+validated account pages in name order, cancels outdated requests, and returns
+`items`, `byUid`, `loading` and `error`. Use `account_uid` for references.
+The non-React equivalent is `listAccountOptions(transport, { active, signal })`.
+
 `AccountPresentation` supports holding labels, quantity and time formatting,
 and optional sync progress and error dialogs. Managed options supply provider
 copy, Agent names, credential guidance and deletion receipts.
@@ -121,13 +130,11 @@ const sessionKey = connectorSessionKey({
 return <AccountWorkspace sessionKey={sessionKey} transport={transport}
   provider={market === "spot" ? "Binance Spot" : "Binance USD-M Futures"}
   managed={{paperLabel: "Binance Demo (paper)", liveLabel: "Live"}}
-  presentation={presentation} legacyCapabilities={legacyCapabilities}
-  disabled={market === "usdm" ? futuresRestrictions : undefined} />;
+  presentation={presentation} />;
 ```
 
 Render `MarketSelector` outside the session. Reconnect and verify configuration
-before rendering the workspace after a change. Keep the legacy mapping and
-restriction array stable across renders. `disabled` can only remove features.
+before rendering the workspace after a change. The optional `disabled` list can only remove features.
 Supply `AccountPresentation` callbacks for metrics, summary fields, access,
 timestamps and environment labels. Set `environments: false` for a single network.
 

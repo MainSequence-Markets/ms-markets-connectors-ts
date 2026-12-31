@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   accountCapabilities,
   createConnectorClient,
+  listAccountOptions,
   createDelegatedTransport,
   canRegister,
   canSync,
@@ -254,10 +255,11 @@ test("managed profiles reject a scalar holdings filter and generic page items", 
   const filter = history.parameters.find((p) => p.name === "asset_identifier");
   assert.equal(filter.schema.type, "array");
   assert.equal(filter.explode, true);
-  schema.components.schemas.ConnectorConfiguration.properties.migrated_market_data_profiles = {
-    type: "array",
-    items: { type: "string" },
-  };
+  schema.components.schemas.ConnectorConfiguration.properties.migrated_market_data_profiles =
+    {
+      type: "array",
+      items: { type: "string" },
+    };
   // A managed venue returns broker accounts and accepts managed credentials.
   for (const method of [
     schema.paths["/v1/accounts"].post,
@@ -275,8 +277,65 @@ test("managed profiles reject a scalar holdings filter and generic page items", 
   assert.equal(checkProvider(schema, "alpaca"), 20);
   const original = filter.schema;
   filter.schema = { type: "string" };
-  assert.throws(() => checkProvider(schema, "alpaca"), /repeated asset_identifier/);
+  assert.throws(
+    () => checkProvider(schema, "alpaca"),
+    /repeated asset_identifier/,
+  );
   filter.schema = original;
   schema.components.schemas.HoldingsPage.properties.items.items = {};
-  assert.throws(() => checkProvider(schema, "binance"), /response differs at items/);
+  assert.throws(
+    () => checkProvider(schema, "binance"),
+    /response differs at items/,
+  );
+});
+
+test("account pickers follow validated pages and preserve filters and account identities", async () => {
+  const items = Array.from({ length: 101 }, (_, index) => ({
+    uid: "row-" + index,
+    account_uid: "account-" + index,
+    account_name: "Paper " + index,
+    unique_identifier: "id-" + index,
+    is_paper: true,
+    account_is_active: true,
+  }));
+  const offsets = [];
+  const transport = {
+    async request(path) {
+      const url = new URL(path, "https://example.test");
+      assert.equal(url.pathname, "/v1/accounts");
+      assert.equal(url.searchParams.get("active"), "true");
+      assert.equal(url.searchParams.get("ordering"), "account_name");
+      const offset = Number(url.searchParams.get("offset"));
+      offsets.push(offset);
+      return {
+        items: items.slice(offset, offset + 100),
+        pageInfo: {
+          ...pageInfo,
+          totalItems: 101,
+          pageSize: 100,
+          pageIndex: offset / 100,
+          hasNextPage: offset === 0,
+          hasPreviousPage: offset > 0,
+        },
+      };
+    },
+  };
+  const rows = await listAccountOptions(transport, { active: true });
+  assert.equal(rows[100].account_uid, "account-100");
+  assert.deepEqual(offsets, [0, 100]);
+  await assert.rejects(
+    listAccountOptions({
+      request: async () => ({
+        items: [],
+        pageInfo: { ...pageInfo, hasNextPage: true },
+      }),
+    }),
+    /pagination/,
+  );
+  const ctrl = new AbortController();
+  ctrl.abort();
+  await assert.rejects(listAccountOptions(transport, { signal: ctrl.signal }), {
+    name: "AbortError",
+  });
+  assert.equal(offsets.length, 2);
 });
