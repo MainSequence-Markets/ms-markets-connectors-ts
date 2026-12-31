@@ -5,9 +5,14 @@
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": "github:MainSequence-Markets/ms-markets-connectors-ts",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
     "dist",
     "schemas/connector-v1.json",
+    "scripts/check-provider.mjs",
     "README.md",
     "LICENSE"
   ],
@@ -24,6 +29,9 @@
       "import": "./dist/contracts.js"
     },
     "./schema": "./schemas/connector-v1.json",
+    "./check-provider": {
+      "node": "./scripts/check-provider.mjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {

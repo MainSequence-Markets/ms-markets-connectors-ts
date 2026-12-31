@@ -88,6 +88,23 @@ const profiles = {
 export function checkProvider(doc, profile) {
   const names = profiles[profile];
   assert(names, "Choose alpaca, binance, hyperliquid or reader");
+  // The 0.1.4 managed APIs use the shared account union, before the optional
+  // public-wallet fields were added. Validate any declared field in full.
+  const expectedDoc = structuredClone(contract);
+  function allowOmitted(model, actual, fields) {
+    const expected = expectedDoc.components.schemas[model];
+    for (const field of fields) {
+      if (!expected.required?.includes(field) && !actual?.properties?.[field])
+        delete expected.properties[field];
+    }
+  }
+  if (names === managed) {
+    allowOmitted(
+      "AddressAccountResponse",
+      doc.components.schemas.AddressAccountResponse,
+      ["address", "api_wallet_address"],
+    );
+  }
   const observed = {};
   for (const [path, route] of Object.entries(contract.paths)) {
     for (const [method, shared] of Object.entries(route)) {
@@ -137,8 +154,9 @@ export function checkProvider(doc, profile) {
           id + " account shape differs",
         );
       } else if (id === "configuration") {
+        allowOmitted("ConnectorConfiguration", model, ["account_access"]);
         for (const field of Object.keys(
-          contract.components.schemas.ConnectorConfiguration.properties,
+          expectedDoc.components.schemas.ConnectorConfiguration.properties,
         )) {
           if (field === "account_family" || field === "paper_environment") {
             if (profile === "binance")
@@ -207,11 +225,13 @@ export function checkProvider(doc, profile) {
       deleteAccount: "AccountDeleted",
     })) {
       const actual = resolve(doc, success(observed[id]));
-      const expected = contract.components.schemas[name];
+      if (id === "preflight")
+        allowOmitted(name, actual, ["address", "network"]);
+      const expected = expectedDoc.components.schemas[name];
       for (const [field, shape] of Object.entries(expected.properties))
         assert.deepEqual(
           project(doc, actual.properties?.[field]),
-          project(contract, shape),
+          project(expectedDoc, shape),
           id + " response differs at " + field,
         );
     }

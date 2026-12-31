@@ -22,7 +22,7 @@ try {
   );
   for (const item of tarball.files) {
     assert(
-      /^(dist\/|schemas\/connector-v1\.json$|package\.json$|README\.md$|LICENSE$)/.test(
+      /^(dist\/|scripts\/check-provider\.mjs$|schemas\/connector-v1\.json$|package\.json$|README\.md$|LICENSE$)/.test(
         item.path,
       ),
       item.path,
@@ -87,6 +87,11 @@ try {
     "--input-type=module",
     "-e",
     'import {routes} from "@dev-mainsequence/markets-connectors/contracts"; if(routes.sync.method!=="POST")throw Error("Missing route");',
+  ]);
+  run("node", [
+    "--input-type=module",
+    "-e",
+    'import {checkProvider} from "@dev-mainsequence/markets-connectors/check-provider"; if(typeof checkProvider!=="function")throw Error("Missing provider contract check");',
   ]);
   copyFileSync(
     "tests/deployment.test.mjs",

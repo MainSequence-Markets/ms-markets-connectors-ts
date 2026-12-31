@@ -275,6 +275,32 @@ test("managed profiles reject a scalar holdings filter and generic page items", 
       $ref: "#/components/schemas/ManagedRegistration",
     };
   assert.equal(checkProvider(schema, "alpaca"), 20);
+  const config = schema.components.schemas.ConnectorConfiguration.properties;
+  delete config.account_access;
+  const wallet = schema.components.schemas.AddressAccountResponse.properties;
+  delete wallet.address;
+  delete wallet.api_wallet_address;
+  const review = schema.components.schemas.RegistrationReview.properties;
+  delete review.network;
+  delete review.address;
+  for (const profile of ["alpaca", "binance"]) {
+    assert.equal(checkProvider(schema, profile), 20);
+  }
+  config.account_access = { type: "string" };
+  assert.throws(() => checkProvider(schema, "binance"), assert.AssertionError);
+  delete config.account_access;
+  wallet.address = { type: "integer" };
+  assert.throws(
+    () => checkProvider(schema, "alpaca"),
+    /accounts response differs at items/,
+  );
+  delete wallet.address;
+  review.network = { type: "integer" };
+  assert.throws(
+    () => checkProvider(schema, "binance"),
+    /preflight response differs at network/,
+  );
+  delete review.network;
   const original = filter.schema;
   filter.schema = { type: "string" };
   assert.throws(

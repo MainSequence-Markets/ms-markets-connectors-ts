@@ -12,16 +12,14 @@ changes behavior by installing the package.
 ## Use from a connector site
 
 Use Node 24 and install the package alongside React 19 and Command Center SDK
-0.5.23 or a compatible version. For a site without private registry credentials,
-run the following in the TypeScript package checkout and commit the archive
-with the client site's lockfile.
+0.5.23 or a compatible version. Install from the public npm registry in the
+site checkout and commit both `package.json` and `package-lock.json`.
 
 ```sh
-npm ci --ignore-scripts
-npm pack --pack-destination /path/to/site/vendor
-cd /path/to/site
-npm install --save-exact ./vendor/dev-mainsequence-markets-connectors-0.3.1.tgz
+npm install --save-exact @dev-mainsequence/markets-connectors@0.3.1
 ```
+
+Run `npm ci` to reproduce the locked installation in CI and deployments.
 
 Include the SDK theme and styles once, followed by the library CSS.
 
@@ -165,6 +163,12 @@ npm run contracts:provider -- binance /path/to/usdm-openapi.json
 npm run contracts:provider -- hyperliquid /path/to/hyperliquid-openapi.json
 ```
 
+The Node-only `@dev-mainsequence/markets-connectors/check-provider` export
+provides `checkProvider(openapi, "alpaca")` and `checkProvider(openapi, "binance")`
+for site integration tests. Each profile checks the routes that provider needs.
+Managed brokers may omit wallet fields. Any wallet fields they declare must
+match the shared contract.
+
 Use a Python installation containing the companion exporter. Supply each
 provider's local FastAPI `app.openapi()` JSON. These checks do not contact
 production. The profiles cover 20 managed operations for Alpaca and Binance,
@@ -216,4 +220,4 @@ wait for a verified SDK handshake before using delegated access. An embed
 host and the API's allowed site origin are two different settings.
 
 `npm run test:consumer` runs the relocation tests against the packed artifact.
-Run it before updating a site's lock and packaging the tarball.
+Run it before publishing a release to npm.
