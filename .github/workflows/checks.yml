@@ -1,20 +1,52 @@
 name: Check connector package
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [main, development]
+  pull_request:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 jobs:
   contracts-and-accounts:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - name: Require releases from this repository's development branch
+        if: >-
+          github.base_ref == 'main' &&
+          (github.head_ref != 'development' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          echo "::error::Send changes to development first."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
+      - run: node scripts/release.mjs check
+      - if: inputs.release
+        run: node scripts/release.mjs prepare
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
       - run: npm run test:consumer
+        env:
+          RELEASE_TARBALL: ${{ runner.temp }}/connector.tgz
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - if: inputs.release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: connector-${{ github.run_id }}
+          path: ${{ runner.temp }}/connector.tgz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7

@@ -1,10 +1,13 @@
 {
   "name": "@dev-mainsequence/markets-connectors",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Command Center account workflows and generated Markets connector contracts",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "repository": "github:MainSequence-Markets/ms-markets-connectors-ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MainSequence-Markets/ms-markets-connectors-ts.git"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

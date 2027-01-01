@@ -16,7 +16,7 @@ Use Node 24 and install the package alongside React 19 and Command Center SDK
 site checkout and commit both `package.json` and `package-lock.json`.
 
 ```sh
-npm install --save-exact @dev-mainsequence/markets-connectors@0.3.1
+npm install --save-exact @dev-mainsequence/markets-connectors@latest
 ```
 
 Run `npm ci` to reproduce the locked installation in CI and deployments.
@@ -178,6 +178,14 @@ account capabilities, page item types, review and deletion summaries, key
 requests and repeated `asset_identifier` filters. A provider can add fields
 such as the asset IDs it would register. Use the actual capability switches
 to decide which actions to show for a release.
+
+## Releases
+
+A push to `development` publishes a preview under the npm `dev` tag. Merge the
+checked `development` pull request into `main` to publish the stable version
+under `latest`. GitHub Actions then tags that commit and advances the patch
+version on `development`. See the [release guide](https://github.com/MainSequence-Markets/ms-markets-connectors-ts/blob/main/docs/releasing.md)
+for publisher settings, verification and recovery.
 
 ## Local verification
 
