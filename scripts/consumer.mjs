@@ -99,6 +99,9 @@ try {
   );
   run("node", ["--test", "tests/deployment.test.mjs"]);
   run("node_modules/.bin/vite", ["build"]);
+  // Pass the tested bytes to the release job before removing the temporary project.
+  if (process.env.RELEASE_TARBALL)
+    copyFileSync(join(work, tarball.filename), process.env.RELEASE_TARBALL);
 } finally {
   rmSync(work, { force: true, recursive: true });
 }
