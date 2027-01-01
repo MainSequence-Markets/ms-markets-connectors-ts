@@ -1,6 +1,6 @@
 {
   "name": "@dev-mainsequence/markets-connectors",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Command Center account workflows and generated Markets connector contracts",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
